@@ -1,0 +1,10 @@
+/build*/
+/dist/
+/.cache/
+/.tools/
+/_deps/
+/Testing/
+/Results/
+__pycache__/
+*.pyc
+.vs/
