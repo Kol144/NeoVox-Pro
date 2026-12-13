@@ -91,6 +91,7 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
         pitch_.detect(history[0].data(),g);
     if(s.mix(DeBleed)>0)
         fft_.forward(history[2].data(),guide_[0].data(),window.data());
+    Settings full=s;
     for(auto m:s.order()) {
         if(!s.mix(m)) {
             activity_[m]=0;
@@ -100,21 +101,35 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
         const bool domainTime=m==DeHum || m==DeClip || m==DeClick;
         if(domainTime) toTime(x,g,window,false);
         else toSpectrum(x,g,window);
-        if(show) for(int c=0;c<g.channels;++c) {
+        const float wet=s.get(m,Wet)*.01f;
+        full.set(m,Wet,100);
+        if(show || wet<1) for(int c=0;c<g.channels;++c) {
             if(domainTime) std::copy_n(x[c].data(),g.length,beforeTime_[c].data());
             else std::copy_n(spectrum_[c].data(),g.bins(),beforeSpec_[c].data());
         }
         switch(m) {
-            case DeClip: clip_.process(x,g,s); break;
-            case DeClick: click_.process(x,g,s); break;
-            case DeHum: hum_.process(x,g,s); break;
-            case Denoise: denoiser_.apply(spectrum_,g,s,bands_,speech_); break;
-            case DeReverb: room_.process(spectrum_,g,s,bands_); break;
-            case Isolation: isolation_.process(spectrum_,g,s,bands_,speech_,pitch_); break;
-            case DeWind: wind_.process(spectrum_,g,s,bands_,pitch_); break;
-            case DeBreath: breath_.process(spectrum_,g,s,bands_,pitch_); break;
-            case DeBleed: bleed_.process(spectrum_,guide_[0],g,s,bands_,pitch_); break;
+            case DeClip: clip_.process(x,g,full); break;
+            case DeClick: click_.process(x,g,full); break;
+            case DeHum: hum_.process(x,g,full); break;
+            case Denoise: denoiser_.apply(spectrum_,g,full,bands_,speech_); break;
+            case DeReverb: room_.process(spectrum_,g,full,bands_); break;
+            case Isolation: isolation_.process(spectrum_,g,full,bands_,speech_,pitch_); break;
+            case DeWind: wind_.process(spectrum_,g,full,bands_,pitch_); break;
+            case DeBreath: breath_.process(spectrum_,g,full,bands_,pitch_); break;
+            case DeBleed: bleed_.process(spectrum_,guide_[0],g,full,bands_,pitch_); break;
             case moduleCount: break;
+        }
+        // A module's wet amount blends its complete result. Changing the
+        // coefficients of a cascade is not equivalent to a parallel mix.
+        if(wet<1) for(int c=0;c<g.channels;++c) {
+            if(domainTime) {
+                for(int i=0;i<g.length;++i) x[c][i]=mix(beforeTime_[c][i],x[c][i],wet);
+            } else {
+                for(int i=0;i<g.bins();++i) {
+                    auto dry=beforeSpec_[c][i];
+                    spectrum_[c][i]=dry+(spectrum_[c][i]-dry)*wet;
+                }
+            }
         }
         if(show) {
             float power=1.e-12f,removed=0;

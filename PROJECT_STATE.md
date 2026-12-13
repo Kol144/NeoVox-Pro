@@ -11,3 +11,5 @@ Hito 3 completado. Referencia anterior de host b9e2c93. Última compilación Lin
 Hito 4. DeReverb y aislamiento integrados y probados sobre referencias separadas. Siguiente paso, reparaciones temporales, viento, respiración y filtraciones y pruebas de regresión. Última base neuronal 3d26a1c. Ejecutar python3 Tests/scenes.py build/neovox_render.
 
 Hito 5 completado. Nueve algoritmos conectados. Última base de aislamiento 85ad1b2. Revisar Tests/repairs.py y TEST_RESULTS.md. Fase 6, pruebas de reconstrucción, mezcla, bandas, orden y tiempo real.
+
+Hito 6. Último commit de los nueve algoritmos 837c636. Pruebas de mezcla, solos y orden superadas. Próxima tarea, análisis automático y espectrograma desacoplados del audio.

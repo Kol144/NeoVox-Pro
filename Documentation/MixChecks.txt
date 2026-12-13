@@ -1,0 +1,10 @@
+Band partition verified, tone selectivity 90.09 dB.
+DeClip           dry/wet residual 0.00000006
+DeClick          dry/wet residual 0.00000003
+DeHum            dry/wet residual 0.00000006
+DeWind           dry/wet residual 0.00000012
+Denoise          dry/wet residual 0.00000007
+DeReverb         dry/wet residual 0.00000012
+Voice Isolation  dry/wet residual 0.00000009
+DeBleed          dry/wet residual 0.00000018
+DeBreath         dry/wet residual 0.00000012

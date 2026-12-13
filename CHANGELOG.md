@@ -8,3 +8,4 @@
 * Inferencia nativa DFN3 validada contra ONNX. Red causal propia en Eco y Live. Enlace estéreo, máscaras de reducción y render por bloques.
 * Se añaden predicción espectral de colas, aislamiento por evidencia vocal, armónicos y centro estéreo, y medida de actividad por módulo.
 * Reparación de picos con restricciones y de clics por interpolación. Detectores dinámicos de viento y respiración. Reducción de filtraciones con cancelación adaptativa opcional mediante el segundo bus.
+* Bandas complementarias con cruces suaves y solo. Corrección de la mezcla paralela en cascadas. Pruebas de anulación para cada etapa.

@@ -5,13 +5,13 @@
 |1|Denoise|Verificada|Source/Neural, DSP/Modules/Denoise|Tests/Neural y denoise, mejora SI-SDR en 2 lecturas|Validación limitada en canto real|
 |2|DeReverb|Verificada|DSP/Modules/Room, predicción retardada|6 respuestas sintéticas, Tests/scenes.py|Faltan salas físicas|
 |3|Voice Isolation|Implementación parcial|DSP/Modules/Isolation, máscara híbrida|Habla y canto sintético sobre música|Canto real y solapamientos ambiguos|
-|4|Seis bandas|Pendiente|—|—|Implementar y validar|
-|5|Cruces|Pendiente|—|—|Implementar y validar|
+|4|Seis bandas|Verificada|Bands, partición espectral|Tests/Signal.cpp, Suma de solos en 16 configuraciones|Pendiente edición gráfica|
+|5|Cruces|Verificada|Bands y Parameters, bordes acotados|Tests/Signal.cpp, Mover cruce sobre 750 Hz, 90 dB|Pendiente edición gráfica|
 |6|Analizador FFT|Pendiente|—|—|Implementar y validar|
 |7|Espectrograma|Pendiente|—|—|Implementar y validar|
-|8|Dry/Wet|Pendiente|—|—|Implementar y validar|
+|8|Dry/Wet|Verificada|Chain y Engine, mezcla alineada|Tests/Signal.cpp, Residuo máximo 1,8e-7|Pendiente edición gráfica|
 |9|Comparación A/B|Pendiente|—|—|Implementar y validar|
-|10|Orden|Pendiente|—|—|Implementar y validar|
+|10|Orden|Implementación parcial|Chain y Parameters, permutación|Tests/Signal.cpp, 362880 órdenes y cadena inversa|Pendiente edición gráfica|
 |11|Auto Analyze|Pendiente|—|—|Implementar y validar|
 |12|Offline|Pendiente|—|—|Implementar y validar|
 |13|VST3|Implementación parcial|Source/Plugin, SDK 3.8.1|47/47 Linux y Windows bajo Wine|Revalidar con todos los módulos y FL Studio|
