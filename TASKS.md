@@ -25,10 +25,10 @@
 |21|Medidores|Pendiente|—|—|Implementar y validar|
 |22|Simple/Advanced|Pendiente|—|—|Implementar y validar|
 |23|Español e inglés|Pendiente|—|—|Implementar y validar|
-|24|DeWind|Pendiente|—|—|Implementar y validar|
-|25|DeHum|Implementación parcial|DSP/Modules/Hum, seguimiento I/Q|Cuatro tonos aislados, Tests/Core.cpp|Medir voz con red y armónicos|
-|26|DeClick|Pendiente|—|—|Implementar y validar|
-|27|DeBreath|Pendiente|—|—|Implementar y validar|
-|28|DeBleed|Pendiente|—|—|Implementar y validar|
-|29|DeClip|Pendiente|—|—|Implementar y validar|
+|24|DeWind|Verificada|DSP/Modules/Air, energía y turbulencia|Tests/repairs.py, Viento sintetizado|Pendiente evaluación auditiva y grabaciones de campo|
+|25|DeHum|Verificada|DSP/Modules/Hum, rastreo I/Q y notch|Tests/repairs.py, 50/60, deriva y armónicos|Pendiente evaluación auditiva y grabaciones de campo|
+|26|DeClick|Verificada|DSP/Modules/Repair, detector de bordes y Hermite|Tests/repairs.py, Impulsos de 1–19 muestras|Pendiente evaluación auditiva y grabaciones de campo|
+|27|DeBreath|Implementación parcial|DSP/Modules/Air, planitud y duración|Tests/repairs.py, Inhalaciones sintéticas|Pendiente evaluación auditiva y grabaciones de campo|
+|28|DeBleed|Verificada|DSP/Modules/Bleed, coherencia o máscara|Tests/repairs.py, Batería, guitarra, bajo, música|Pendiente evaluación auditiva y grabaciones de campo|
+|29|DeClip|Verificada|DSP/Modules/Repair, curvatura y senoidal|Tests/repairs.py, Seis recortes digitales|Pendiente evaluación auditiva y grabaciones de campo|
 |30|Temas|Pendiente|—|—|Implementar y validar|

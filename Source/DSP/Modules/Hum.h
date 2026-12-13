@@ -9,10 +9,10 @@ class Hum {
         void analyse(const Stereo&, const Geometry&, double hz, float rms) noexcept;
     };
     struct Biquad { double s1{},s2{}; };
-    Tracker hz50_,hz60_,manual_;
+    Tracker hz50_,hz60_;
     std::array<std::array<Biquad,10>,2> filters_{};
     std::array<float,10> strength_{};
-    double phase_{};
+    float meanPower_{};
     float frequency_{}, confidence_{};
     int lastMode_=-1;
 public:

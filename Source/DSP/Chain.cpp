@@ -8,10 +8,14 @@ void ChainProcessor::prepare(const Geometry& g,Telemetry& t) {
 }
 void ChainProcessor::reset() noexcept {
     hum_.reset();
+    clip_.reset();
     speech_.reset();
     denoiser_.reset();
     room_.reset();
     isolation_.reset();
+    wind_.reset();
+    breath_.reset();
+    bleed_.reset();
     activity_.fill(0);
 }
 void ChainProcessor::toSpectrum(const Stereo& x,const Geometry& g,const Samples& w) noexcept {
@@ -77,9 +81,16 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
     else { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
     if(!s.mix(Denoise)) denoiser_.reset();
     if(!s.mix(DeHum)) hum_.reset();
+    if(!s.mix(DeClip)) clip_.reset();
     if(!s.mix(DeReverb)) room_.reset();
     if(!s.mix(Isolation)) isolation_.reset();
-    if(s.mix(Isolation)>0) pitch_.detect(history[0].data(),g);
+    if(!s.mix(DeWind)) wind_.reset();
+    if(!s.mix(DeBreath)) breath_.reset();
+    if(!s.mix(DeBleed)) bleed_.reset();
+    if(s.mix(Isolation)>0 || s.mix(DeWind)>0 || s.mix(DeBreath)>0 || s.mix(DeBleed)>0)
+        pitch_.detect(history[0].data(),g);
+    if(s.mix(DeBleed)>0)
+        fft_.forward(history[2].data(),guide_[0].data(),window.data());
     for(auto m:s.order()) {
         if(!s.mix(m)) {
             activity_[m]=0;
@@ -94,11 +105,16 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
             else std::copy_n(spectrum_[c].data(),g.bins(),beforeSpec_[c].data());
         }
         switch(m) {
+            case DeClip: clip_.process(x,g,s); break;
+            case DeClick: click_.process(x,g,s); break;
             case DeHum: hum_.process(x,g,s); break;
             case Denoise: denoiser_.apply(spectrum_,g,s,bands_,speech_); break;
             case DeReverb: room_.process(spectrum_,g,s,bands_); break;
             case Isolation: isolation_.process(spectrum_,g,s,bands_,speech_,pitch_); break;
-            default: break;
+            case DeWind: wind_.process(spectrum_,g,s,bands_,pitch_); break;
+            case DeBreath: breath_.process(spectrum_,g,s,bands_,pitch_); break;
+            case DeBleed: bleed_.process(spectrum_,guide_[0],g,s,bands_,pitch_); break;
+            case moduleCount: break;
         }
         if(show) {
             float power=1.e-12f,removed=0;

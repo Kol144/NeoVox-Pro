@@ -3,6 +3,9 @@
 #include "DSP/Modules/Denoise.h"
 #include "Performance/Telemetry.h"
 #include "DSP/Modules/Room.h"
+#include "DSP/Modules/Repair.h"
+#include "DSP/Modules/Air.h"
+#include "DSP/Modules/Bleed.h"
 #include "DSP/Modules/Isolation.h"
 
 namespace nv {
@@ -13,11 +16,16 @@ class ChainProcessor {
     Samples mono_{};
     Bands bands_;
     Hum hum_;
+    ClipRepair clip_;
+    ClickRepair click_;
     Speech speech_;
     Denoiser denoiser_;
     Room room_;
     Isolator isolation_;
     Pitch pitch_;
+    Wind wind_;
+    Breath breath_;
+    Bleed bleed_;
     Spectra beforeSpec_{};
     Stereo beforeTime_{};
     std::array<float,moduleCount> activity_{};

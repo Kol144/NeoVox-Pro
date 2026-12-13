@@ -25,7 +25,8 @@ void Hum::process(Stereo& x,const Geometry& g,const Settings& s) noexcept {
     if(lastMode_!=mode) { reset(); lastMode_=mode; }
     float sum=1e-12f;
     for(int i=0;i<g.hop();++i) sum+=x[0][i]*x[0][i];
-    const float rms=std::sqrt(sum/g.hop());
+    meanPower_=follow(meanPower_,sum/g.hop(),155,g.hopMs());
+    const float rms=std::sqrt(std::max(meanPower_,sum/g.hop()*.35f));
     float hz=s.get(DeHum,Frequency);
     float target=1;
     if(mode==0) {
@@ -34,7 +35,7 @@ void Hum::process(Stereo& x,const Geometry& g,const Settings& s) noexcept {
         const bool at60=hz60_.strength>hz50_.strength*(frequency_>55?.82f:1.15f);
         const auto& t=at60?hz60_:hz50_;
         hz=(at60 ? 60.f : 50.f)+std::clamp(t.offset,-1.7f,1.7f);
-        target=smoothStep((t.strength-.035f)*9.f);
+        target=smoothStep((t.strength-.043f)*11.f);
     } else if(mode<=2) hz=mode==1?50.f:60.f;
     if (std::abs(hz-frequency_)>4) {
         filters_={}; strength_={}; frequency_=hz;

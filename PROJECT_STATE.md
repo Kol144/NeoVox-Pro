@@ -9,3 +9,5 @@ Hito 2 completado. El plugin Windows x64 y Linux de desarrollo compila con DeHum
 Hito 3 completado. Referencia anterior de host b9e2c93. Última compilación Linux y Windows cruzada con matrices integradas. Próxima tarea, DeReverb y aislamiento con pruebas independientes. En la sesión ejecutar OPENBLAS_NUM_THREADS=1 python3 Tests/denoise.py build/neovox_render.
 
 Hito 4. DeReverb y aislamiento integrados y probados sobre referencias separadas. Siguiente paso, reparaciones temporales, viento, respiración y filtraciones y pruebas de regresión. Última base neuronal 3d26a1c. Ejecutar python3 Tests/scenes.py build/neovox_render.
+
+Hito 5 completado. Nueve algoritmos conectados. Última base de aislamiento 85ad1b2. Revisar Tests/repairs.py y TEST_RESULTS.md. Fase 6, pruebas de reconstrucción, mezcla, bandas, orden y tiempo real.

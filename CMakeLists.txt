@@ -30,6 +30,9 @@ add_library(neovox STATIC
     Source/Presets/State.cpp
     Source/DSP/Transform.cpp
     Source/DSP/Modules/Hum.cpp
+    Source/DSP/Modules/Repair.cpp
+    Source/DSP/Modules/Air.cpp
+    Source/DSP/Modules/Bleed.cpp
     Source/DSP/Bands.cpp
     Source/Neural/FastMask.cpp
     Source/Neural/Speech.cpp
