@@ -2,7 +2,7 @@
 
 | N.º | Función | Estado | Fuentes y algoritmo | Evidencia y resultado | Pendiente o límite |
 |---|---|---|---|---|---|
-|1|Denoise|Pendiente|—|—|Implementar y validar|
+|1|Denoise|Verificada|Source/Neural, DSP/Modules/Denoise|Tests/Neural y denoise, mejora SI-SDR en 2 lecturas|Validación limitada en canto real|
 |2|DeReverb|Pendiente|—|—|Implementar y validar|
 |3|Voice Isolation|Pendiente|—|—|Implementar y validar|
 |4|Seis bandas|Pendiente|—|—|Implementar y validar|

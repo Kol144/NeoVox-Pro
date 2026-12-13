@@ -1,0 +1,22 @@
+1036800 examples 721 parameters
+epoch 1 validation RMSE 0.25098
+epoch 2 validation RMSE 0.24324
+epoch 3 validation RMSE 0.23667
+epoch 4 validation RMSE 0.23140
+epoch 5 validation RMSE 0.23055
+epoch 6 validation RMSE 0.22958
+epoch 7 validation RMSE 0.22628
+epoch 8 validation RMSE 0.22702
+epoch 9 validation RMSE 0.22906
+epoch 10 validation RMSE 0.22844
+epoch 11 validation RMSE 0.22965
+epoch 12 validation RMSE 0.22986
+epoch 13 validation RMSE 0.22771
+epoch 14 validation RMSE 0.22723
+epoch 15 validation RMSE 0.22620
+epoch 16 validation RMSE 0.22648
+epoch 17 validation RMSE 0.22670
+epoch 18 validation RMSE 0.22548
+epoch 19 validation RMSE 0.22685
+epoch 20 validation RMSE 0.22672
+SHA256 eca2cd1956493caca5519ce687bcc41499edc516c0fa5a2169f186623a722367

@@ -5,3 +5,4 @@
 * 2026-12-13. Repositorio y registro de verificación iniciales.
 * Se fija VST3 3.8.1 con su validador. Pruebas iniciales de tres modelos y una ablación sobre dos voces y una mezcla musical.
 * Componente VST3, automatización, persistencia acotada, mezclas alineadas, FFT y seguimiento de red. Primeras pruebas del binario Windows bajo Wine.
+* Inferencia nativa DFN3 validada contra ONNX. Red causal propia en Eco y Live. Enlace estéreo, máscaras de reducción y render por bloques.

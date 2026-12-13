@@ -30,10 +30,15 @@ add_library(neovox STATIC
     Source/Presets/State.cpp
     Source/DSP/Transform.cpp
     Source/DSP/Modules/Hum.cpp
+    Source/DSP/Bands.cpp
+    Source/Neural/FastMask.cpp
+    Source/Neural/Speech.cpp
+    Source/DSP/Modules/Denoise.cpp
     Source/DSP/Chain.cpp
     Source/DSP/Engine.cpp
 )
 target_include_directories(neovox PUBLIC Source)
+include(Scripts/Model.cmake)
 target_compile_features(neovox PUBLIC cxx_std_20)
 if(MSVC)
     target_compile_options(neovox PRIVATE /W4 /fp:precise)
@@ -76,4 +81,13 @@ if(NEOVOX_VST3)
         add_test(NAME sdk_selftest COMMAND validator -selftest)
         add_test(NAME vst3_validator COMMAND validator "${nv_bundle}")
     endif()
+endif()
+if(BUILD_TESTING)
+    add_executable(neural_tests Tests/Neural.cpp)
+    target_link_libraries(neural_tests PRIVATE neovox)
+    add_test(NAME neural COMMAND neural_tests "${CMAKE_CURRENT_SOURCE_DIR}/Tests/dfn-oracle.f32")
+endif()
+if(BUILD_TESTING)
+    add_executable(neovox_render Tests/Render.cpp)
+    target_link_libraries(neovox_render PRIVATE neovox)
 endif()

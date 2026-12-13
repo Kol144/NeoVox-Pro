@@ -5,3 +5,5 @@ Fase 2. Se terminó la comparativa técnica, el SDK fijado compila y los validad
 En esta sesión cargar `. /workspace/scratch/env.sh`. Ejecutar `cmake -S . -B build -G Ninja`, `cmake --build build -j2` o `cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=Scripts/mingw-x64.cmake` y `cmake --build build-win -j2`. Ver `git log -3 --oneline` y TEST_RESULTS.md.
 
 Hito 2 completado. El plugin Windows x64 y Linux de desarrollo compila con DeHum y supera el validador. Siguiente paso, integrar la red completa y contrastarla con sus grafos. Ejecutar ctest --test-dir build --output-on-failure. El commit de SDK es ef2219a. No distribuir esta etapa.
+
+Hito 3 completado. Referencia anterior de host b9e2c93. Última compilación Linux y Windows cruzada con matrices integradas. Próxima tarea, DeReverb y aislamiento con pruebas independientes. En la sesión ejecutar OPENBLAS_NUM_THREADS=1 python3 Tests/denoise.py build/neovox_render.

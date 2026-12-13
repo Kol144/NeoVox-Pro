@@ -1,0 +1,110 @@
+#include "Neural/Speech.h"
+#include <numeric>
+
+namespace nv {
+namespace {
+// 32 ERB groups over 0..24 kHz. At all four primary rates the native analysis
+// is exactly 50 Hz/bin. Higher rates retain the additional host audio bins.
+constexpr std::array<int,32> widths{2,2,2,2,2,2,2,2,2,2,2,2,2,5,5,7,7,8,10,12,13,15,18,20,24,28,31,37,42,50,56,67};
+static_assert(std::accumulate(widths.begin(),widths.end(),0)==481);
+template<class Array> Complex at(const Array& a,float pos,int count) noexcept {
+    const int index=int(pos);
+    if(index>=count-1) return a[count-1];
+    if(index<0) return {};
+    return a[index]+(a[index+1]-a[index])*(pos-index);
+}
+}
+void DeepStream::reset() noexcept {
+    cursor_=0;
+    for(int i=0;i<32;++i) mean_[i]=-60.f-30.f*i/31;
+    for(int i=0;i<96;++i) unit_[i]=.001f-.0009f*i/95;
+    for(auto& f:frames_) f.fill({});
+    model_.reset();
+}
+
+bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,float& snr) noexcept {
+    auto& newest=frames_[cursor_];
+    const float bin=g.binHz();
+    for(int i=0;i<=480;++i) {
+        const float pos=i*50.f/bin;
+        newest[i]=pos>g.bins()-1 ? Complex{} : at(in,pos,g.bins())/float(g.length);
+    }
+    Dfn::ErbBands erb;
+    Dfn::Features features;
+    int start=0;
+    for(int i=0;i<32;++i) {
+        float p=0;
+        for(int k=0;k<widths[i];++k) p+=std::norm(newest[start++]);
+        const float dbValue=10*std::log10(p/widths[i]+1.e-10f);
+        mean_[i]=mean_[i]*.99f+dbValue*.01f;
+        erb[i]=(dbValue-mean_[i])/40;
+    }
+    for(int i=0;i<96;++i) {
+        unit_[i]=unit_[i]*.99f+std::abs(newest[i])*.01f;
+        const float norm=1.f/std::sqrt(std::max(unit_[i],1.e-18f));
+        features[i]=newest[i].real()*norm;
+        features[i+96]=newest[i].imag()*norm;
+    }
+    if(!model_.infer(erb,features,output_)) return false;
+    snr=output_.localSnr;
+
+    Slice ratio;
+    int k=0;
+    for(int b=0;b<32;++b)
+        for(int i=0;i<widths[b];++i) ratio[k++]=Complex(output_.mask[b],0);
+    // Convert the five-tap estimate into a bounded complex transfer for the
+    // aligned (two-hop old) frame. This links L/R and preserves changes made
+    // by earlier modules in the user chain instead of replacing their output.
+    const auto& center=frames_[(cursor_+3)%5];
+    for(int f=0;f<96;++f) {
+        Complex target{};
+        for(int t=0;t<5;++t) {
+            const float* p=output_.filter.data()+f*10+2*t;
+            target+=frames_[(cursor_+1+t)%5][f]*Complex(p[0],p[1]);
+        }
+        const float mag2=std::norm(center[f]);
+        Complex v=target*std::conj(center[f])/(mag2+1.e-15f);
+        const float maxGain=g.quality==Quality::Ultra ? 2.f : 1.25f;
+        const float amp=std::abs(v);
+        if(amp>maxGain) v*=maxGain/amp;
+        ratio[f]=v;
+    }
+    for(int i=0;i<g.bins();++i) result[i]=at(ratio,i*bin/50.f,481);
+    cursor_=(cursor_+1)%5;
+    return true;
+}
+void Speech::prepare(const Geometry& g) noexcept {
+    fast_.prepare(g);
+    reset();
+}
+void Speech::reset() noexcept {
+    active_=false;
+    voice=0;
+    fast_.reset();
+    mid_.reset();
+    second_.reset();
+    gains.fill({1,0});
+}
+void Speech::suspend() noexcept {
+    if(active_) reset();
+}
+bool Speech::process(const Spectrum& in,const Spectrum* other,const Geometry& g) noexcept {
+    active_=true;
+    if(!g.deep()) { voice=fast_.infer(in,g,gains); return true; }
+    float snr;
+    if(!mid_.infer(in,g,gains,snr)) { reset(); return false; }
+    if(other) {
+        float snr2;
+        if(!second_.infer(*other,g,alternate_,snr2)) { reset(); return false; }
+        snr=std::max(snr,snr2);
+        // Power-weighted stereo estimate. Anti-phase content remains audible.
+        for(int i=0;i<g.bins();++i) {
+            float left=std::norm(in[i]),right=std::norm((*other)[i]);
+            float w=(right+1.e-8f)/(left+right+2.e-8f);
+            gains[i]+=(alternate_[i]-gains[i])*w;
+        }
+    }
+    voice=smoothStep((snr+10)/23);
+    return true;
+}
+} // namespace nv

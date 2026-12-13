@@ -1,0 +1,13 @@
+#ifdef _WIN32
+.section .rdata,"dr"
+#else
+.section .rodata
+.hidden nv_dfn_weights
+#endif
+.balign 64
+.globl nv_dfn_weights
+nv_dfn_weights:
+.incbin "@DFN_FILE@"
+#ifndef _WIN32
+.section .note.GNU-stack,"",@progbits
+#endif

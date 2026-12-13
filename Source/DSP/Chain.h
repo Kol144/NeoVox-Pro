@@ -1,13 +1,28 @@
 #pragma once
 #include "DSP/Modules/Hum.h"
+#include "DSP/Modules/Denoise.h"
 #include "Performance/Telemetry.h"
 
 namespace nv {
+using History=std::array<std::array<float,2*maxLength>,3>;
 class ChainProcessor {
+    Transform fft_;
+    Spectra spectrum_{},guide_{};
+    Samples mono_{};
+    Bands bands_;
     Hum hum_;
+    Speech speech_;
+    Denoiser denoiser_;
     std::array<float,moduleCount> activity_{};
+    bool spectral_=false;
+    void analyseSpeech(const Geometry&,const Samples&,const History&,Telemetry&) noexcept;
+    void toTime(Stereo&,const Geometry&,const Samples&,bool final) noexcept;
+    void toSpectrum(const Stereo&,const Geometry&,const Samples&) noexcept;
 public:
+    void prepare(const Geometry& g,Telemetry& meters);
     void reset() noexcept;
-    void render(Stereo& frame,const Geometry& g,const Settings& s,Telemetry& meters) noexcept;
+    // Returns a windowed frame, ready for synthesis.
+    void render(Stereo& frame,const Geometry& g,const Settings& s,Telemetry& meters,
+                const Samples& window,const History& history) noexcept;
 };
 } // namespace nv

@@ -9,3 +9,5 @@ Las licencias adjuntas forman parte de la entrega. Los derechos de cada dependen
 ## Solo desarrollo y pruebas
 
 pluginval 1.0.4, GPLv3, ejecutable separado de https://github.com/Tracktion/pluginval/releases/tag/v1.0.4. No enlazado ni redistribuido. SHA-256 del ZIP Windows `c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab`, Linux `c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352`. CMake 3.31.6, Ninja 1.11.1, GCC 14.2, Wine 10.0, Debian 13 y Python de desarrollo se usan como herramientas externas.
+
+La lectura de entrenamiento de la red pequeña es Ashiel Mystery, capítulo 2, por Garth Comira, LibriSpeech SLR12 CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ vía https://github.com/librosa/data/tree/6bdf74f2f0e5b1d3de450e52fe2a0b53e3d34a77/audio. El audio se recortó, remuestreó, mezcló con ruido y convirtió a rasgos acústicos. Ver Tests/Training/ATTRIBUTION.txt. No se distribuye esta grabación como parte del plugin.

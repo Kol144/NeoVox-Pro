@@ -34,13 +34,13 @@ struct Engine::State {
             std::copy_n(past,h,dry[ch].data());
             std::copy_n(past,g.length,frame[ch].data());
         }
-        chain.render(frame,g,s,t);
+        chain.render(frame,g,s,t,window,history);
         double ei=0,eo=0;
         for(int ch=0;ch<g.channels;++ch) {
             for(int i=0;i<h;++i) {
-                const float f=frame[ch][i]*window[i]*window[i]+overlap[ch][i];
+                const float f=frame[ch][i]*window[i]+overlap[ch][i];
                 wet[ch][i]=std::isfinite(f) ? f : dry[ch][i];
-                overlap[ch][i]=frame[ch][i+h]*window[i+h]*window[i+h];
+                overlap[ch][i]=frame[ch][i+h]*window[i+h];
                 ei+=dry[ch][i]*dry[ch][i];
                 eo+=wet[ch][i]*wet[ch][i];
             }
@@ -68,6 +68,7 @@ void Engine::prepare(double sr,int channels,Quality quality) {
         double a=std::sin(std::numbers::pi*(i+.5)/p.g.length);
         p.window[i]=float(std::sin(std::numbers::pi*.5*a*a));
     }
+    p.chain.prepare(p.g,meters);
     p.smoothCoeff=1-std::exp(-1.f/(.004f*p.g.rate));
     meters.latency=p.g.latency();
     meters.sampleRate=p.g.rate;
