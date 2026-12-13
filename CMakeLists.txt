@@ -28,6 +28,9 @@ endif()
 add_library(neovox STATIC
     Source/Plugin/Parameters.cpp
     Source/Presets/State.cpp
+    Source/Presets/Edits.cpp
+    Source/Presets/Factory.cpp
+    Source/Presets/Files.cpp
     Source/DSP/Transform.cpp
     Source/DSP/Modules/Hum.cpp
     Source/DSP/Modules/Repair.cpp
@@ -107,4 +110,9 @@ if(BUILD_TESTING)
     add_executable(analysis_tests Tests/Analysis.cpp)
     target_link_libraries(analysis_tests PRIVATE neovox)
     add_test(NAME analysis COMMAND analysis_tests)
+endif()
+if(BUILD_TESTING)
+    add_executable(preset_tests Tests/Presets.cpp)
+    target_link_libraries(preset_tests PRIVATE neovox)
+    add_test(NAME presets COMMAND preset_tests "${CMAKE_BINARY_DIR}")
 endif()
