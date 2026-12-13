@@ -1,5 +1,5 @@
 # NeoVox Pro · estado de continuidad
 
-Fase 1, investigación. Se comprobó el repositorio inicial sin commits y el entorno Debian 13 x86-64. Siguiente paso, verificar el SDK MIT, la herramienta de compilación cruzada y las opciones de inferencia. Las 30 funciones y su estado figuran en TASKS.md. No hay compilación ni commit estable todavía. No se dispone de Windows nativo ni FL Studio en este entorno. No se han ejecutado pruebas de audio.
+Fase 2. Se terminó la comparativa técnica, el SDK fijado compila y los validadores pasan su autoprueba en Linux y bajo Wine. Siguiente paso, componente VST3 y motor. Estado individual en TASKS.md. Sin plugin estable todavía. No hay acceso a Windows nativo, FL Studio ni el i5-10400. La comparación de modelos externos se encuentra en Documentation/ModelComparison.csv.
 
-Para continuar, revisar los archivos indicados en AGENTS.md y ejecutar `git status -sb`, `git log -3 --oneline` y `cmake --version`. Las herramientas de esta sesión se encuentran fuera del árbol de fuentes. En este entorno se cargan con `. /workspace/scratch/env.sh`.
+En esta sesión cargar `. /workspace/scratch/env.sh`. Ejecutar `cmake -S . -B build -G Ninja`, `cmake --build build -j2` o `cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=Scripts/mingw-x64.cmake` y `cmake --build build-win -j2`. Ver `git log -3 --oneline` y TEST_RESULTS.md.
