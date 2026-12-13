@@ -10,6 +10,8 @@ void ChainProcessor::reset() noexcept {
     hum_.reset();
     speech_.reset();
     denoiser_.reset();
+    room_.reset();
+    isolation_.reset();
     activity_.fill(0);
 }
 void ChainProcessor::toSpectrum(const Stereo& x,const Geometry& g,const Samples& w) noexcept {
@@ -75,15 +77,44 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
     else { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
     if(!s.mix(Denoise)) denoiser_.reset();
     if(!s.mix(DeHum)) hum_.reset();
+    if(!s.mix(DeReverb)) room_.reset();
+    if(!s.mix(Isolation)) isolation_.reset();
+    if(s.mix(Isolation)>0) pitch_.detect(history[0].data(),g);
     for(auto m:s.order()) {
-        if(!s.mix(m)) { t.activity[m].store(0,std::memory_order_relaxed); continue; }
-        if(m==DeHum) {
-            toTime(x,g,window,false);
-            hum_.process(x,g,s);
+        if(!s.mix(m)) {
+            activity_[m]=0;
+            t.activity[m].store(0,std::memory_order_relaxed);
+            continue;
         }
-        if(m==Denoise) {
-            toSpectrum(x,g,window);
-            denoiser_.apply(spectrum_,g,s,bands_,speech_);
+        const bool domainTime=m==DeHum || m==DeClip || m==DeClick;
+        if(domainTime) toTime(x,g,window,false);
+        else toSpectrum(x,g,window);
+        if(show) for(int c=0;c<g.channels;++c) {
+            if(domainTime) std::copy_n(x[c].data(),g.length,beforeTime_[c].data());
+            else std::copy_n(spectrum_[c].data(),g.bins(),beforeSpec_[c].data());
+        }
+        switch(m) {
+            case DeHum: hum_.process(x,g,s); break;
+            case Denoise: denoiser_.apply(spectrum_,g,s,bands_,speech_); break;
+            case DeReverb: room_.process(spectrum_,g,s,bands_); break;
+            case Isolation: isolation_.process(spectrum_,g,s,bands_,speech_,pitch_); break;
+            default: break;
+        }
+        if(show) {
+            float power=1.e-12f,removed=0;
+            for(int c=0;c<g.channels;++c) {
+                if(domainTime) for(int i=0;i<g.length;++i) {
+                    const float old=beforeTime_[c][i],d=old-x[c][i];
+                    power+=old*old;
+                    removed+=d*d;
+                } else for(int i=0;i<g.bins();++i) {
+                    power+=std::norm(beforeSpec_[c][i]);
+                    removed+=std::norm(beforeSpec_[c][i]-spectrum_[c][i]);
+                }
+            }
+            const float distance=bound(std::sqrt(removed/power));
+            activity_[m]=follow(activity_[m],distance,distance>activity_[m]?10.f:160.f,g.hopMs());
+            t.activity[m].store(activity_[m],std::memory_order_relaxed);
         }
     }
     t.humHz.store(hum_.frequency(),std::memory_order_relaxed);

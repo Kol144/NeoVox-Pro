@@ -7,3 +7,5 @@ En esta sesión cargar `. /workspace/scratch/env.sh`. Ejecutar `cmake -S . -B bu
 Hito 2 completado. El plugin Windows x64 y Linux de desarrollo compila con DeHum y supera el validador. Siguiente paso, integrar la red completa y contrastarla con sus grafos. Ejecutar ctest --test-dir build --output-on-failure. El commit de SDK es ef2219a. No distribuir esta etapa.
 
 Hito 3 completado. Referencia anterior de host b9e2c93. Última compilación Linux y Windows cruzada con matrices integradas. Próxima tarea, DeReverb y aislamiento con pruebas independientes. En la sesión ejecutar OPENBLAS_NUM_THREADS=1 python3 Tests/denoise.py build/neovox_render.
+
+Hito 4. DeReverb y aislamiento integrados y probados sobre referencias separadas. Siguiente paso, reparaciones temporales, viento, respiración y filtraciones y pruebas de regresión. Última base neuronal 3d26a1c. Ejecutar python3 Tests/scenes.py build/neovox_render.

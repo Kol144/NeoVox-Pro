@@ -34,6 +34,8 @@ add_library(neovox STATIC
     Source/Neural/FastMask.cpp
     Source/Neural/Speech.cpp
     Source/DSP/Modules/Denoise.cpp
+    Source/DSP/Modules/Room.cpp
+    Source/DSP/Modules/Isolation.cpp
     Source/DSP/Chain.cpp
     Source/DSP/Engine.cpp
 )

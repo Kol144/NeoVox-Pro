@@ -3,8 +3,8 @@
 | N.º | Función | Estado | Fuentes y algoritmo | Evidencia y resultado | Pendiente o límite |
 |---|---|---|---|---|---|
 |1|Denoise|Verificada|Source/Neural, DSP/Modules/Denoise|Tests/Neural y denoise, mejora SI-SDR en 2 lecturas|Validación limitada en canto real|
-|2|DeReverb|Pendiente|—|—|Implementar y validar|
-|3|Voice Isolation|Pendiente|—|—|Implementar y validar|
+|2|DeReverb|Verificada|DSP/Modules/Room, predicción retardada|6 respuestas sintéticas, Tests/scenes.py|Faltan salas físicas|
+|3|Voice Isolation|Implementación parcial|DSP/Modules/Isolation, máscara híbrida|Habla y canto sintético sobre música|Canto real y solapamientos ambiguos|
 |4|Seis bandas|Pendiente|—|—|Implementar y validar|
 |5|Cruces|Pendiente|—|—|Implementar y validar|
 |6|Analizador FFT|Pendiente|—|—|Implementar y validar|

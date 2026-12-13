@@ -2,6 +2,8 @@
 #include "DSP/Modules/Hum.h"
 #include "DSP/Modules/Denoise.h"
 #include "Performance/Telemetry.h"
+#include "DSP/Modules/Room.h"
+#include "DSP/Modules/Isolation.h"
 
 namespace nv {
 using History=std::array<std::array<float,2*maxLength>,3>;
@@ -13,6 +15,11 @@ class ChainProcessor {
     Hum hum_;
     Speech speech_;
     Denoiser denoiser_;
+    Room room_;
+    Isolator isolation_;
+    Pitch pitch_;
+    Spectra beforeSpec_{};
+    Stereo beforeTime_{};
     std::array<float,moduleCount> activity_{};
     bool spectral_=false;
     void analyseSpeech(const Geometry&,const Samples&,const History&,Telemetry&) noexcept;
