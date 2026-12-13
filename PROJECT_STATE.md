@@ -13,3 +13,5 @@ Hito 4. DeReverb y aislamiento integrados y probados sobre referencias separadas
 Hito 5 completado. Nueve algoritmos conectados. Última base de aislamiento 85ad1b2. Revisar Tests/repairs.py y TEST_RESULTS.md. Fase 6, pruebas de reconstrucción, mezcla, bandas, orden y tiempo real.
 
 Hito 6. Último commit de los nueve algoritmos 837c636. Pruebas de mezcla, solos y orden superadas. Próxima tarea, análisis automático y espectrograma desacoplados del audio.
+
+Hitos 7–8. Núcleo de análisis y espectrograma verificado sin abrir el editor. Compila en ambas plataformas. Seis pruebas CTest correctas en Linux, base previa d682922. Próximo hito, enlazar las preferencias, historial y presets con el editor Win32.

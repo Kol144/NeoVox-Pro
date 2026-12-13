@@ -34,6 +34,8 @@ add_library(neovox STATIC
     Source/DSP/Modules/Air.cpp
     Source/DSP/Modules/Bleed.cpp
     Source/DSP/Bands.cpp
+    Source/Analysis/Advisor.cpp
+    Source/Analysis/Scope.cpp
     Source/Neural/FastMask.cpp
     Source/Neural/Speech.cpp
     Source/DSP/Modules/Denoise.cpp
@@ -100,4 +102,9 @@ if(BUILD_TESTING)
     add_executable(signal_tests Tests/Signal.cpp)
     target_link_libraries(signal_tests PRIVATE neovox)
     add_test(NAME signal COMMAND signal_tests)
+endif()
+if(BUILD_TESTING)
+    add_executable(analysis_tests Tests/Analysis.cpp)
+    target_link_libraries(analysis_tests PRIVATE neovox)
+    add_test(NAME analysis COMMAND analysis_tests)
 endif()
