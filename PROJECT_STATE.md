@@ -3,3 +3,5 @@
 Fase 2. Se terminó la comparativa técnica, el SDK fijado compila y los validadores pasan su autoprueba en Linux y bajo Wine. Siguiente paso, componente VST3 y motor. Estado individual en TASKS.md. Sin plugin estable todavía. No hay acceso a Windows nativo, FL Studio ni el i5-10400. La comparación de modelos externos se encuentra en Documentation/ModelComparison.csv.
 
 En esta sesión cargar `. /workspace/scratch/env.sh`. Ejecutar `cmake -S . -B build -G Ninja`, `cmake --build build -j2` o `cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=Scripts/mingw-x64.cmake` y `cmake --build build-win -j2`. Ver `git log -3 --oneline` y TEST_RESULTS.md.
+
+Hito 2 completado. El plugin Windows x64 y Linux de desarrollo compila con DeHum y supera el validador. Siguiente paso, integrar la red completa y contrastarla con sus grafos. Ejecutar ctest --test-dir build --output-on-failure. El commit de SDK es ef2219a. No distribuir esta etapa.

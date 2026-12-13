@@ -14,7 +14,7 @@
 |10|Orden|Pendiente|—|—|Implementar y validar|
 |11|Auto Analyze|Pendiente|—|—|Implementar y validar|
 |12|Offline|Pendiente|—|—|Implementar y validar|
-|13|VST3|Pendiente|—|—|Implementar y validar|
+|13|VST3|Implementación parcial|Source/Plugin, SDK 3.8.1|47/47 Linux y Windows bajo Wine|Revalidar con todos los módulos y FL Studio|
 |14|Eco|Pendiente|—|—|Implementar y validar|
 |15|Balanced|Pendiente|—|—|Implementar y validar|
 |16|Ultra|Pendiente|—|—|Implementar y validar|
@@ -26,7 +26,7 @@
 |22|Simple/Advanced|Pendiente|—|—|Implementar y validar|
 |23|Español e inglés|Pendiente|—|—|Implementar y validar|
 |24|DeWind|Pendiente|—|—|Implementar y validar|
-|25|DeHum|Pendiente|—|—|Implementar y validar|
+|25|DeHum|Implementación parcial|DSP/Modules/Hum, seguimiento I/Q|Cuatro tonos aislados, Tests/Core.cpp|Medir voz con red y armónicos|
 |26|DeClick|Pendiente|—|—|Implementar y validar|
 |27|DeBreath|Pendiente|—|—|Implementar y validar|
 |28|DeBleed|Pendiente|—|—|Implementar y validar|

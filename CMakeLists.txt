@@ -24,3 +24,56 @@ include(CTest)
 if(NEOVOX_VST3)
     include(Scripts/Steinberg.cmake)
 endif()
+
+add_library(neovox STATIC
+    Source/Plugin/Parameters.cpp
+    Source/Presets/State.cpp
+    Source/DSP/Transform.cpp
+    Source/DSP/Modules/Hum.cpp
+    Source/DSP/Chain.cpp
+    Source/DSP/Engine.cpp
+)
+target_include_directories(neovox PUBLIC Source)
+target_compile_features(neovox PUBLIC cxx_std_20)
+if(MSVC)
+    target_compile_options(neovox PRIVATE /W4 /fp:precise)
+else()
+    target_compile_options(neovox PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off -fno-math-errno)
+endif()
+if(BUILD_TESTING)
+    add_executable(core_tests Tests/Core.cpp)
+    target_link_libraries(core_tests PRIVATE neovox)
+    add_test(NAME core COMMAND core_tests)
+endif()
+
+if(NEOVOX_VST3)
+    if(WIN32)
+        set(nv_entry dllmain)
+        set(nv_ext ".vst3")
+        set(nv_arch x86_64-win)
+    else()
+        set(nv_entry linuxmain)
+        set(nv_ext ".so")
+        set(nv_arch x86_64-linux)
+    endif()
+    set(nv_bundle "${CMAKE_BINARY_DIR}/NeoVox Pro.vst3")
+    add_library(NeoVoxPro MODULE
+        Source/Plugin/Plugin.cpp Source/Plugin/Process.cpp
+        ${sdk_root}/public.sdk/source/vst/vstsinglecomponenteffect.cpp
+        ${sdk_root}/public.sdk/source/main/${nv_entry}.cpp)
+    target_compile_definitions(NeoVoxPro PRIVATE NEOVOX_VERSION="${PROJECT_VERSION}" NOMINMAX)
+    target_include_directories(NeoVoxPro PRIVATE "${sdk_root}")
+    target_link_libraries(NeoVoxPro PRIVATE neovox sdk)
+    set_target_properties(NeoVoxPro PROPERTIES
+        PREFIX "" SUFFIX "${nv_ext}" OUTPUT_NAME "NeoVox Pro"
+        CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
+        LIBRARY_OUTPUT_DIRECTORY "${nv_bundle}/Contents/${nv_arch}/$<0:>"
+        RUNTIME_OUTPUT_DIRECTORY "${nv_bundle}/Contents/${nv_arch}/$<0:>")
+    if(MINGW)
+        target_link_options(NeoVoxPro PRIVATE -Wl,--exclude-all-symbols -s)
+    endif()
+    if(BUILD_TESTING)
+        add_test(NAME sdk_selftest COMMAND validator -selftest)
+        add_test(NAME vst3_validator COMMAND validator "${nv_bundle}")
+    endif()
+endif()
