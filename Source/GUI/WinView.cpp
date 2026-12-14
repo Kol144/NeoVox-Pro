@@ -1,11 +1,14 @@
 #include "GUI/WinView.h"
 #include "pluginterfaces/gui/iplugviewcontentscalesupport.h"
+#include "pluginterfaces/vst/ivstplugview.h"
+#include "pluginterfaces/vst/ivstcontextmenu.h"
 #include "GUI/Panel.h"
 #include <cstring>
 
 namespace nv::ui {
 namespace {
-class View final : public V::EditorView, public S::IPlugViewContentScaleSupport, public Frame {
+class View final : public V::EditorView, public S::IPlugViewContentScaleSupport,
+                   public V::IParameterFinder, public Frame {
     Plugin& plugin_;
     Panel panel_;
     float factor_=1;
@@ -18,6 +21,7 @@ public:
     ~View() override { if(isAttached()) removed(); }
     DEFINE_INTERFACES
         DEF_INTERFACE(S::IPlugViewContentScaleSupport)
+        DEF_INTERFACE(V::IParameterFinder)
     END_DEFINE_INTERFACES(Base)
     REFCOUNT_METHODS(Base)
 
@@ -37,6 +41,19 @@ public:
         return Base::removed();
     }
     S::tresult PLUGIN_API canResize() override { return S::kResultTrue; }
+    S::tresult PLUGIN_API findParameter(S::int32 x,S::int32 y,V::ParamID& id) override {
+        const int p=panel_.parameterAt(x,y);
+        if(!isAttached() || p<0) return S::kResultFalse;
+        id=V::ParamID(p);
+        return S::kResultTrue;
+    }
+    bool hostMenu(int p,int x,int y) override {
+        S::FUnknownPtr<V::IComponentHandler3> handler(plugin_.getComponentHandler());
+        if(!handler) return false;
+        const auto id=V::ParamID(p);
+        auto menu=S::owned(handler->createContextMenu(this,&id));
+        return menu && menu->popup(x,y)==S::kResultTrue;
+    }
     bool mayResize() const override { return plugFrame!=nullptr; }
     bool requestSize(int w,int h) override {
         S::ViewRect target(0,0,w,h);

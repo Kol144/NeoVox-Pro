@@ -42,6 +42,7 @@ private:
     std::vector<float> work_,window_;
     std::array<std::vector<Complex>,3> spec_;
     std::array<int,points+1> bins_{};
+    LevelCurve fraction_{};
     std::vector<Column> columnsData_;
     Transform fft_;
     Capture captureState_=Capture::Idle;

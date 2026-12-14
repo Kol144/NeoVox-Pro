@@ -88,7 +88,7 @@ void Panel::toolbar(Canvas& c) {
     float x=W-570;
     c.fill({x-2,86,457,35},p.panel,8);
     for(int i=0;i<4;++i) {
-        button(c,{x,88,widths[i],31},t(names[i]),Action::View,i,t(names[i]),options_.view==i,p.blue);
+        button(c,{x,88,widths[i],31},t(names[i]),Action::View,i,t(names[i]),options_.view==i || (i==1 && options_.view==4),p.blue);
         x+=widths[i]+2;
     }
     icon(c,{W-103,86,36,35},paused_?Symbol::Play:Symbol::Pause,Action::Freeze,0,

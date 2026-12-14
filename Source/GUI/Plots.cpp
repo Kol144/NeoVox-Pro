@@ -9,12 +9,19 @@ void Panel::graph(Canvas& c,Box b) {
     hit(b,Action::None,0,t(words::analyzerTip));
     const bool fft=options_.view==0;
     const bool split=options_.view==2;
+    const bool single=options_.view==1 || options_.view==4;
     const Ink pens[]={p.blue,p.accent,p.violet};
     const words::Phrase names[]={words::before,words::after,words::difference};
     float x=b.x+20;
     for(int i=0;i<3;++i) {
         const int flag=1<<i;
         const bool active=fft?(options_.curves&flag)!=0:split?i<2:options_.view==1?i==1:i==2;
+        if(single) {
+            if(i<2) button(c,{x-6,b.y+6,85,29},t(names[i]),Action::View,i?1:4,t(i?words::singleOutput:words::singleInput),
+                           options_.view==(i?1:4),pens[i]);
+            x+=92;
+            continue;
+        }
         if(!active && !fft) continue;
         const float width=i==2?112.f:93.f;
         const Box h{x-6,b.y+6,width-3,29};
@@ -27,8 +34,9 @@ void Panel::graph(Canvas& c,Box b) {
     const float r=b.right()-(options_.advanced?57:19);
     if(!fft) {
         c.label({r-271,b.y+6,53,28},L"−96",12,p.dim,false,Align::Right);
-        c.gradient({r-208,b.y+17,115,7},p.well,p.blue,false,3);
-        c.gradient({r-97,b.y+17,53,7},p.blue,p.hot,false,3);
+        c.gradient({r-208,b.y+17,95,7},p.well,p.blue,false,1);
+        c.gradient({r-113,b.y+17,40,7},p.blue,p.accent,false,1);
+        c.gradient({r-73,b.y+17,29,7},p.accent,p.hot,false,1);
         c.label({r-34,b.y+6,35,28},L"0 dB",12,p.dim);
     } else {
         c.label({r-190,b.y+6,190,28},L"FFT  "+std::to_wstring(scope_.size())+L"    /    dBFS",12.5f,p.dim,false,Align::Right);
@@ -60,16 +68,13 @@ void Panel::spectrum(Canvas& c,Box b) {
     if(scope_.count()>0) for(int i:{0,2,1}) {
         if(!(options_.curves&(1<<i))) continue;
         auto& curve=scope_.curve(i);
-        std::array<G::PointF,Scope::points+2> path;
+        std::array<Point,Scope::points> path;
         for(int j=0;j<Scope::points;++j) {
             const float x=b.x+j*b.w/(Scope::points-1);
             const float y=b.y+b.h*std::clamp(curve[j]/-96.f,0.f,1.f);
             path[j]={x,y};
         }
-        path[Scope::points]={b.right(),b.bottom()};
-        path[Scope::points+1]={b.x,b.bottom()};
-        G::LinearGradientBrush brush(G::PointF(b.x,b.y),G::PointF(b.x,b.bottom()),alpha(pens[i],i==2?48:105),alpha(pens[i],5));
-        c.native().FillPolygon(&brush,path.data(),int(path.size()));
+        c.area(b,path.data(),Scope::points,alpha(pens[i],i==2?48:105),alpha(pens[i],5));
         c.stroke(path.data(),Scope::points,pens[i],i==1?1.9f:1.45f);
     }
     if(!options_.advanced) return;
@@ -112,13 +117,12 @@ void Panel::waterfall(Canvas& c,Box b) {
         const int age=count-col-1;
         const auto& source=scope_.column(age);
         for(int y=0;y<height;++y) {
-            const int channel=split?y/Scope::rows:options_.view==1?1:2;
+            const int channel=split?y/Scope::rows:options_.view==4?0:options_.view==1?1:2;
             auto intensity=age<scope_.count()?source[channel][Scope::rows-1-y%Scope::rows]:0;
             heat_[y*count+col]=gradient[intensity];
         }
     }
-    G::Bitmap strip(count,height,count*4,PixelFormat32bppARGB,reinterpret_cast<BYTE*>(heat_.data()));
-    c.native().DrawImage(&strip,b.x,b.y,b.w,b.h);
+    c.image(b,heat_.data(),count,height);
     const float h=b.h/(split?2:1);
     for(int i=0;i<=(split?1:0);++i) {
         const auto y=b.y+i*h;

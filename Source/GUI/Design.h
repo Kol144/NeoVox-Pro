@@ -3,8 +3,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#include <objidl.h>
-#include <gdiplus.h>
+#include <cstdint>
+#include <vector>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -14,8 +14,8 @@
 #include <string_view>
 
 namespace nv::ui {
-namespace G=Gdiplus;
-using Ink=G::ARGB;
+using Ink=uint32_t;
+struct Point {float x=0,y=0;};
 constexpr Ink rgb(unsigned v) { return v|0xff000000u; }
 constexpr Ink alpha(Ink v,unsigned opacity) { return (v&0xffffffu)|(opacity<<24); }
 Ink blend(Ink a,Ink b,float t);
@@ -37,25 +37,32 @@ inline Box around(float x,float y,float size) { return {x-size*.5f,y-size*.5f,si
 enum class Symbol { Power,Prev,Next,Down,Undo,Redo,Pause,Play,Tuning,Settings,Grip,Resize,Reset,Magic,Check,Wave };
 enum class Align { Left,Center,Right };
 struct Buffer {
-    std::unique_ptr<G::Bitmap> bitmap;
-    std::unique_ptr<G::FontFamily> family;
-    std::map<int,std::unique_ptr<G::Font>> faces;
+    struct Text;
+    std::vector<Ink> pixels;
+    int width=0,height=0;
+    std::unique_ptr<Text> text;
+    Buffer();
+    ~Buffer();
     void size(int w,int h);
-    G::Font* font(float size,bool bold);
+    void show(HDC dc) const;
     void clear();
 };
 class Canvas {
     Buffer& buffer_;
-    G::Graphics g_;
+    float scale_;
+    void rect(Box b,Ink a,Ink z,float corner,float border,bool vertical);
+    void pixel(int x,int y,Ink c,float coverage);
+    void span(int x,int end,int y,Ink c);
 public:
-    Canvas(Buffer&,float scale);
-    G::Graphics& native() { return g_; }
+    Canvas(Buffer& b,float scale):buffer_(b),scale_(scale) {}
+    void image(Box,const Ink* source,int w,int h);
+    void area(Box,const Point* path,int count,Ink top,Ink bottom);
     void clear(Ink);
     void fill(Box,Ink,float corner=0);
     void edge(Box,Ink,float thickness=1,float corner=0);
     void gradient(Box,Ink,Ink,bool vertical=true,float corner=0);
     void line(float x,float y,float x2,float y2,Ink,float thickness=1);
-    void stroke(const G::PointF* points,int count,Ink,float thickness=1);
+    void stroke(const Point* points,int count,Ink,float thickness=1);
     void dot(float x,float y,float radius,Ink);
     void arc(Box,float from,float sweep,Ink,float thickness=1);
     void label(Box,std::wstring_view,float size,Ink,bool bold=false,Align=Align::Left);

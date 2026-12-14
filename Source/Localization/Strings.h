@@ -35,6 +35,7 @@ inline constexpr Phrase parameters[]={
 inline constexpr Phrase decay{L"Decay",L"Decaimiento"}, bass{L"Preserve bass",L"Conservar graves"},
     preserveVoice{L"Preserve voice",L"Conservar voz"}, noiseFloor{L"Noise floor",L"Suelo de ruido"},
     manual{L"Manual",L"Manual"}, automatic{L"Auto",L"Auto"}, manualOnly{L"Used in Manual mode.",L"Se utiliza en modo manual."};
+inline constexpr Phrase approximate{L"Indicative only",L"Solo orientativo"}, weak{L"Low",L"Baja"}, fair{L"Medium",L"Media"}, strong{L"High",L"Alta"};
 inline constexpr Phrase play{L"Play audio to start the analyzer",L"Reproduce audio para iniciar el analizador"};
 inline constexpr Phrase simple{L"Simple",L"Sencillo"}, advanced{L"Advanced",L"Avanzado"},
     autoAnalyze{L"AUTO ANALYZE",L"AUTOANÁLISIS"}, autoTip{L"Analyze the next four seconds of input and preview suggestions.",L"Analiza los próximos cuatro segundos de entrada y muestra sugerencias."},
@@ -77,7 +78,7 @@ inline constexpr Phrase quality{L"Quality",L"Calidad"}, settings{L"Settings",L"A
     faults{L"DSP resets",L"Reinicios DSP"}, latency{L"Latency",L"Latencia"}, samples{L"samples",L"muestras"},
     hostRam{L"Host RAM",L"RAM host"}, hostRamTip{L"Working set of the entire host process, including other plug-ins",L"Memoria residente del proceso completo, incluidos otros plugins"},
     cpuTip{L"Smoothed DSP time divided by the audio block duration. Last block time in ms.",L"Tiempo DSP suavizado respecto a la duración del bloque. Último tiempo en ms."},
-    buffer{L"Buffer",L"Búfer"}, output{L"Trim",L"Ganancia"}, rateTip{L"Sample rate and last block size",L"Frecuencia y tamaño del último bloque"},
+    buffer{L"Buffer",L"Búfer"}, output{L"Trim",L"Nivel"}, rateTip{L"Sample rate and last block size",L"Frecuencia y tamaño del último bloque"},
     scaleTip{L"Reported delay and current processing mode",L"Retardo declarado y modo en uso"},
     factory{L"Factory presets",L"Ajustes de fábrica"}, user{L"My presets",L"Mis ajustes"}, custom{L"Custom",L"Personalizado"},
     loadPreset{L"Choose or manage presets",L"Elegir o gestionar ajustes"}, previous{L"Previous factory preset",L"Ajuste de fábrica anterior"},

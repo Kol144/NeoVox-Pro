@@ -8,6 +8,18 @@ Panel::Hit Panel::find(float x,float y) const {
     for(auto i=hits_.rbegin();i!=hits_.rend();++i) if(i->area.has(x,y)) return *i;
     return {};
 }
+int Panel::parameterAt(int x,int y) const noexcept {
+    for(auto h=hits_.rbegin();h!=hits_.rend();++h) {
+        if(!h->area.has(x/scale_,y/scale_)) continue;
+        switch(h->action) {
+            case Action::Fader:case Action::Dial:case Action::Toggle:case Action::Choice:
+            case Action::Quality:case Action::Edge:return h->id;
+            case Action::Stage:return Order;
+            default:return -1;
+        }
+    }
+    return -1;
+}
 void Panel::setPoint(int x,int y) {
     const float px=x/scale_,py=y/scale_;
     if(mx_!=px || my_!=py) { hoverTime_=GetTickCount64();showTip_=false; }

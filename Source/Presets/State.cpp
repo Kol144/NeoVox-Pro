@@ -29,7 +29,7 @@ using D=DisplayOptions;
 constexpr Rule fields[]={
     {&D::width,840,3840},{&D::height,560,2400},{&D::theme,0,4},{&D::language,0,1},
     {&D::advanced,0,1},{&D::selected,0,moduleCount-1},{&D::resolution,0,3},
-    {&D::smoothing,0,3},{&D::speed,0,2},{&D::zoom,0,2},{&D::view,0,3},
+    {&D::smoothing,0,3},{&D::speed,0,2},{&D::zoom,0,2},{&D::view,0,4},
     {&D::history,0,3},{&D::curves,1,7}
 };
 }

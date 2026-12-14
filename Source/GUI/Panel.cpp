@@ -28,9 +28,7 @@ bool Panel::attach(HWND parent,int w,int h) {
     if(!meters_.monitor.enabled.compare_exchange_strong(expected,true)) return false;
     owner_=true;
     meters_.monitor.discard();
-    G::GdiplusStartupInput cfg;
-    if(G::GdiplusStartup(&token_,&cfg,nullptr)!=G::Ok ||
-       !GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+    if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                            addressInModule,&module_)) { detach(); return false; }
     className_=L"NeoVoxPro.View."+std::to_wstring(reinterpret_cast<uintptr_t>(this));
     WNDCLASSEXW cls{};
@@ -70,10 +68,6 @@ void Panel::detach() {
         atom_=0;
     }
     buffer_.clear();
-    if(token_) {
-        G::GdiplusShutdown(token_);
-        token_=0;
-    }
 }
 void Panel::resize(int w,int h) {
     if(hwnd_) SetWindowPos(hwnd_,nullptr,0,0,w,h,SWP_NOACTIVATE|SWP_NOZORDER|SWP_NOMOVE);
@@ -140,8 +134,7 @@ void Panel::paint(HDC dc,int w,int h) {
             hits_.clear();
             render(c);
         }
-        G::Graphics screen(dc);
-        screen.DrawImage(buffer_.bitmap.get(),0,0,w,h);
+        buffer_.show(dc);
     } catch(...) {
         hits_.clear();
         SetBkColor(dc,RGB(28,32,40));
@@ -215,6 +208,12 @@ LRESULT Panel::event(UINT msg,WPARAM wp,LPARAM lp) {
             setPoint(GET_X_LPARAM(lp),GET_Y_LPARAM(lp));
             press(msg==WM_LBUTTONDBLCLK);
             return 0;
+        case WM_RBUTTONUP: {
+            const int x=GET_X_LPARAM(lp),y=GET_Y_LPARAM(lp);
+            const int p=parameterAt(x,y);
+            if(p>=0 && frame_.hostMenu(p,x,y)) return 0;
+            break;
+        }
         case WM_LBUTTONUP:
             setPoint(GET_X_LPARAM(lp),GET_Y_LPARAM(lp));
             finish(true);

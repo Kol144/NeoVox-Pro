@@ -12,3 +12,4 @@
 * Análisis local de cuatro segundos con recomendaciones explícitas. FFT y espectrograma sincronizados en el consumidor de la interfaz.
 * Biblioteca inmutable de 16 presets, almacén local acotado, bancos A/B e historial de 64 operaciones manuales.
 * 2026-12-14. Vista VST3 nativa para Windows con paneles sencillo y avanzado, localización, biblioteca de ajustes, comparador, controles de cadena y análisis. Primera prueba de carga y captura en un host independiente.
+* Se reduce el tiempo de dibujo con un búfer Win32, antialiasing propio y máscaras de texto reutilizables. Se añade búsqueda de parámetros por coordenadas, menú opcional del host e interpolación de potencia entre bins de la FFT visual.

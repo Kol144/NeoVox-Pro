@@ -1,5 +1,6 @@
 #include "TestHost.h"
 #include "pluginterfaces/gui/iplugviewcontentscalesupport.h"
+#include "pluginterfaces/vst/ivstplugview.h"
 #include <objidl.h>
 #include <gdiplus.h>
 #include <fstream>
@@ -40,10 +41,10 @@ void capture(HWND child,const fs::path& path) {
     auto bmp=CreateDIBSection(dc,&info,DIB_RGB_COLORS,&bits,nullptr,0);
     check(bmp && bits,"capture bitmap");
     auto previous=SelectObject(dc,bmp);
-    auto start=GetTickCount64();
+    auto start=std::chrono::steady_clock::now();
     SendMessageW(child,WM_PRINTCLIENT,reinterpret_cast<WPARAM>(dc),PRF_CLIENT);
     GdiFlush();
-    auto duration=GetTickCount64()-start;
+    auto duration=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
     const auto* pixels=static_cast<const unsigned*>(bits);
     check(std::count_if(pixels,pixels+w*h,[&](unsigned v){return (v&0xffffff)!=(pixels[0]&0xffffff);})>w*h/6,
           "blank editor");
@@ -59,7 +60,7 @@ void capture(HWND child,const fs::path& path) {
     G::GdiplusShutdown(token);
     SelectObject(dc,previous);
     DeleteObject(bmp);DeleteDC(dc);
-    std::printf("Captured %s, %d x %d. WM_PRINTCLIENT %llu ms.\n",path.filename().string().c_str(),w,h,duration);
+    std::printf("Captured %s, %d x %d. WM_PRINTCLIENT %.2f ms.\n",path.filename().string().c_str(),w,h,duration);
 }
 struct Editor {
     Frame frame;
@@ -180,15 +181,132 @@ int main(int argc,char** argv) {
 }
 namespace {
 void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio) {
-    Editor ui(host,folder);
-    ui.shot("start");
-    ui.feed(audio,225);
-    ui.shot("simple");
-    ui.click(146,103);
-    check(host.state().ui.advanced==1,"advanced mode");
-    ui.shot("advanced");
-    ui.click(859,103);
-    ui.shot("split");
-    host.restore(Session{});
+    {
+        Editor ui(host,folder);
+        const auto initial=host.state();
+        ui.shot("start");
+        auto* finder=query<V::IParameterFinder>(ui.view);
+        V::ParamID tag=0;
+        ok(finder->findParameter(108,561,tag),"host parameter finder");
+        check(tag==id(Denoise,Amount),"dial VST3 parameter");
+        ok(finder->findParameter(1037,35,tag),"host bypass finder");
+        check(tag==MasterBypass,"host bypass ID");
+        check(finder->findParameter(46,27,tag)==S::kResultFalse,"unassigned logo");
+        finder->release();
+        ui.feed(audio,225);
+        ui.shot("simple");
+        check(initial==host.state(),"drawing must not modify state");
+        const int events=host.handler.started;
+        ui.drag(108,561,108,523);
+        auto edited=host.state();
+        check(host.get(id(Denoise,Amount))>.85 && host.handler.started==events+1 && host.handler.ended==host.handler.started,
+              "dial gesture");
+        ui.click(749,36);
+        check(initial==host.state(),"undo grouped drag");
+        ui.click(787,36);
+        check(edited==host.state(),"redo drag");
+        ui.click(645,36);
+        check(host.state().bank==1 && host.state().current()==initial.current(),"bank B");
+        ui.click(604,36);
+        ui.click(688,36);
+        ui.click(645,36);
+        check(host.state().current()==edited.current(),"copy A to B");
+        ui.click(749,36);
+        ui.click(749,36);
+        check(host.state().bank==0 && host.state().banks[1]==initial.current(),"undo bank copy");
+        ui.click(1042,36);
+        check(host.get(MasterBypass)==1,"master bypass");
+        ui.click(1042,36);
+        ui.click(631,710);
+        check(host.get(LevelMatch)==1,"match");
+        ui.click(350,722);
+        check(host.get(MasterMix)>.3 && host.get(MasterMix)<.5,"global wet");
+        ui.click(544,36);
+        check(host.state().current()==initial.current(),"next from custom selects factory default");
+        ui.click(544,36);
+        check(host.get(Profile)>.65 && host.handler.restarts>0,"preset and latency restart request");
+        host.restore(initial);
+        ui.click(146,103);
+        check(host.state().ui.advanced==1 && host.state().current()==initial.current(),"advanced without sound changes");
+        ui.shot("advanced");
+        ui.click(756,103);
+        check(host.state().ui.view==1,"output history");
+        ui.click(364,154);
+        check(host.state().ui.view==4,"input history");
+        ui.shot("input");
+        ui.click(859,103);
+        check(host.state().ui.view==2,"split");
+        ui.shot("split");
+        ui.click(975,103);
+        check(host.state().ui.view==3,"difference");
+        ui.shot("difference");
+        ui.click(640,103);
+        ui.click(110,206);
+        check(host.state().ui.selected==DeClip,"select stage");
+        ui.click(251,211);
+        check(host.get(id(DeClip,Enabled))==1,"stage power");
+        ui.click(489,557);
+        check(host.get(id(DeClip,Bypass))==1,"stage bypass");
+        ui.drag(42,210,41,519);
+        check(host.state().current().order()[6]==DeClip,"reorder");
+        ui.click(249,157);
+        check(host.state().current().order()==recommended,"restore order");
+        ui.drag(522,193,545,195);
+        check(host.state().current()[Crossovers]>112,"crossover drag");
+        ui.click(340,452);
+        check(host.get(BandDepth)<.5,"band depth");
+        ui.click(414,409);
+        check(host.get(BandSolo)==1,"solo");
+        ui.click(319,408);
+        check(host.get(BandEnabled)==0,"band switch");
+        ui.click(1110,154);
+        check(host.get(BandDepth)==1 && host.get(BandEnabled)==1 && host.get(BandSolo)==0 &&
+              host.state().current().edges(48000)==defaultEdges,"reset bands");
+        auto base=host.state();
+        ui.click(307,104);
+        ui.feed(audio,204);
+        check(base==host.state(),"automatic analysis must wait for Apply");
+        ui.shot("suggestions");
+        ui.click(1060,343);
+        check(host.state().current().active(DeHum),"apply recommendation");
+        ui.click(749,36);
+        check(host.state().current()==base.current(),"undo recommendations");
+        std::puts("Grouped edits, A/B, preset, bypass, chain, crossovers, band controls and advisor passed.");
+        auto look=initial;
+        look.ui.advanced=1;
+        look.ui.language=1;
+        for(int i=0;i<5;++i) {
+            look.ui.theme=i;
+            look.ui.selected=int(std::array{Denoise,DeClick,DeHum,DeBreath,DeReverb}[i]);
+            host.restore(look);
+            ui.paint();
+            auto name="es-"+std::to_string(i);
+            ui.shot(name.c_str());
+            check(host.state().current()==initial.current(),"theme and language must preserve audio");
+        }
+        look.ui.theme=0;
+        look.ui.selected=Denoise;
+        host.restore(look);
+        ui.resize(512,420);
+        check(host.state().ui.width==840 && host.state().ui.height==560,"minimum size");
+        ui.shot("small");
+        ui.resize(1160,754);
+        ui.scale(1.5f);
+        check(host.state().ui.width==1160 && host.state().ui.height==754,"DPI retains nominal size");
+        ui.shot("hidpi");
+        ui.scale(1);
+        ui.resize(1380,740);
+        ui.shot("wide");
+        ui.resize(1160,754);
+        check(ui.frame.requests>=6,"resize notifications");
+        host.restore(initial);
+    }
+    {
+        Editor second(host,folder);
+        second.click(146,103);
+        check(host.state().ui.advanced==1,"reopen and interact");
+        host.restore(Session{});
+    }
+    std::puts("Five themes, English/Spanish, minimum size, 150% scaling, widescreen and reopening passed.");
 }
 }

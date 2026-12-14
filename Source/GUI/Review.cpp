@@ -18,13 +18,16 @@ void Panel::review(Canvas& c,Box b) {
     auto percent=[](float v){return number(v*100)+L"%";};
     const float x=b.x+20,y=b.y+14;
     c.label({x,y,b.w-360,28},t(words::review),18,p.text,true);
-    auto info=std::wstring(t(words::confidence))+L"  "+percent(r.confidence);
+    const auto rating=r.confidence>.72f?words::strong:r.confidence<.45f?words::weak:words::fair;
+    auto info=std::wstring(t(words::confidence))+L" · "+t(rating);
+    if(!r.enough) info.clear();
     if(scope_.interrupted()) info=t(words::gap);
     c.label({b.right()-330,y,310,28},info,14,r.confidence<.45f?p.hot:p.accent,true,Align::Right);
+    hit({b.right()-330,y,310,28},Action::None,0,t(words::approximate));
     if(!r.enough) c.label({x,b.cy()-21,b.w-40,42},t(words::insufficient),16,p.dim,true,Align::Center);
     else {
         const words::Phrase labels[]={words::voice,words::noise,words::hum,words::room,words::wind,words::clips,words::clicks,words::change};
-        const std::wstring values[]={percent(r.voice),number(r.noiseDb)+L" dB",r.humStrength>.34f?number(r.humHz,1)+L" Hz":L"—",
+        const std::wstring values[]={percent(r.voice),number(r.noiseDb)+L" dBFS",r.humStrength>.34f?number(r.humHz,1)+L" Hz":L"—",
             percent(r.reverb),percent(r.wind),std::to_wstring(r.clips),std::to_wstring(r.clicks),number(r.changeDb,1)+L" dB"};
         float width=(b.w-40)/8;
         for(int i=0;i<8;++i) {

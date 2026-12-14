@@ -91,7 +91,7 @@ void Panel::fader(Canvas& c,Box b,int param,std::wstring_view caption,Ink ink,bo
     const bool manual=(param==id(DeClip,Threshold) && !sound().get(DeClip,Mode)) ||
                       (param==id(DeHum,Frequency) && sound().get(DeHum,Mode)!=3);
     const float size=compact?13.f:14.f;
-    const float numberWidth=desc.unit==Unit::Percent?48.f:78.f;
+    const float numberWidth=desc.unit==Unit::Percent?44.f:param==Trim?66.f:78.f;
     c.label({b.x,b.y,b.w-numberWidth,21},caption,size,p.dim,false);
     c.label({b.right()-numberWidth,b.y,numberWidth,21},valueText(param),size,manual?p.dim:focus?ink:p.text,true,Align::Right);
     const float x=b.x+b.w*level,y=b.bottom()-10;

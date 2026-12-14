@@ -11,6 +11,7 @@ namespace nv::ui {
 struct Frame {
     virtual bool requestSize(int width,int height)=0;
     virtual bool mayResize() const=0;
+    virtual bool hostMenu(int p,int x,int y)=0;
 protected:
     ~Frame()=default;
 };
@@ -23,6 +24,7 @@ public:
     void detach();
     void resize(int w,int h);
     bool wheel(float distance);
+    int parameterAt(int x,int y) const noexcept;
 private:
     enum class Action {
         None,Toggle,Fader,Dial,Choice,Edge,Resize,Stage,ResetOrder,ResetBands,View,Tab,Curve,Freeze,
@@ -55,7 +57,6 @@ private:
     HWND hwnd_=nullptr,nameEdit_=nullptr;
     HFONT editFont_=nullptr;
     HINSTANCE module_=nullptr;
-    ULONG_PTR token_=0;
     std::wstring className_;
     ATOM atom_=0;
     NameOp naming_=NameOp::None;

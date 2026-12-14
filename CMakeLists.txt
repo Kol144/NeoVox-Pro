@@ -81,10 +81,11 @@ if(NEOVOX_VST3)
     target_link_libraries(NeoVoxPro PRIVATE neovox sdk)
     if(WIN32)
         target_sources(NeoVoxPro PRIVATE Source/GUI/WinView.cpp Source/GUI/Panel.cpp
-            Source/GUI/Design.cpp Source/GUI/Interaction.cpp Source/GUI/Controls.cpp
+            Source/GUI/Design.cpp Source/GUI/Canvas.cpp Source/GUI/Text.cpp
+            Source/GUI/Interaction.cpp Source/GUI/Controls.cpp
             Source/GUI/Layout.cpp Source/GUI/Plots.cpp Source/GUI/Review.cpp
             Source/GUI/Modules.cpp Source/GUI/Library.cpp Source/GUI/Menus.cpp)
-        target_link_libraries(NeoVoxPro PRIVATE gdiplus gdi32 user32 shell32 psapi comdlg32 comctl32 ole32 uuid)
+        target_link_libraries(NeoVoxPro PRIVATE gdi32 user32 shell32 psapi comdlg32 comctl32 ole32 uuid)
     endif()
     set_target_properties(NeoVoxPro PROPERTIES
         PREFIX "" SUFFIX "${nv_ext}" OUTPUT_NAME "NeoVox Pro"
