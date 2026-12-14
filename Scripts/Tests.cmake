@@ -43,7 +43,19 @@ if(NEOVOX_VST3)
         add_test(NAME editor COMMAND editor_tests "$<TARGET_FILE:NeoVoxPro>" "${CMAKE_BINARY_DIR}/captures")
     endif()
     add_test(NAME sdk_selftest COMMAND validator -selftest)
+    # The SDK reads the class information from the *built* plugin. Run this
+    # as a test so an offline cross-build need not execute a Windows program.
+    file(MAKE_DIRECTORY "${nv_bundle}/Contents/Resources")
+    add_test(NAME module_descriptor COMMAND moduleinfotool -create -version "${PROJECT_VERSION}"
+        -path "${nv_bundle}" -output "${nv_bundle}/Contents/Resources/moduleinfo.json")
+    add_test(NAME module_metadata COMMAND "${CMAKE_COMMAND}"
+        "-DDESCRIPTOR=${nv_bundle}/Contents/Resources/moduleinfo.json"
+        "-DEXPECTED=${PROJECT_VERSION}" -P "${CMAKE_CURRENT_SOURCE_DIR}/Scripts/Descriptor.cmake")
+    add_test(NAME module_check COMMAND moduleinfotool -validate -path "${nv_bundle}")
     add_test(NAME vst3_validator COMMAND validator "${nv_bundle}")
+    set_tests_properties(module_descriptor PROPERTIES FIXTURES_SETUP descriptor)
+    set_tests_properties(module_metadata PROPERTIES FIXTURES_REQUIRED descriptor FIXTURES_SETUP metadata)
+    set_tests_properties(module_check vst3_validator PROPERTIES FIXTURES_REQUIRED metadata)
 endif()
 if(NEOVOX_BENCHMARK)
     add_test(NAME bench_smoke COMMAND neovox_benchmark --seconds 1 --profile Live --case vocal)

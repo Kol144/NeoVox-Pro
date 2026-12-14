@@ -23,3 +23,4 @@
 * El renderizador permite cargar archivos nvx verificados. Añadidas 55 comparaciones, medición de transparencia sobre señal limpia y exportación comprobada de WAV alineados.
 * Ampliadas las pruebas de integración con menús y diálogos nativos de presets en un perfil independiente.
 * Balanced y Ultra distribuyen el codificador, las dos ramas de salida y la cadena en posiciones fijas dentro de un salto adicional. Se compensa el nuevo retardo de 50 ms en la señal seca y el host. Eco y Live conservan la latencia previa.
+* Generación y verificación de Contents/Resources/moduleinfo.json mediante moduleinfotool y CTest, incluido el control de UID y versión.

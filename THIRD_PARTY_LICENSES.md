@@ -21,3 +21,6 @@ La compilación cruzada x64 emplea el runtime y los encabezados de MinGW-w64 12.
 GCC 14.2.0-19+27+b1 aporta libgcc y libstdc++ con [GPLv3](ThirdParty/Licenses/GPL-3.txt) o posterior y [GCC Runtime Library Exception 3.1](ThirdParty/Licenses/GCC-Exception.txt). Compilación con GCC sin complementos externos del compilador. SHA-256 del paquete Debian gcc-mingw-w64-x86-64-posix-runtime `c898d96177574a8a7238564a1e799d8ddfed5a3d2ea005510305f9ad466a6f59`. Estas notas corresponden a la construcción MinGW. La ruta MSVC usa el CRT de Microsoft.
 
 Se incluyen además los textos de las licencias [CC BY 3.0](ThirdParty/Licenses/CC-BY-3.0.txt) y [CC BY 4.0](ThirdParty/Licenses/CC-BY-4.0.txt) para los recursos musicales y vocales. La atribución individual acompaña también las muestras procesadas. Las licencias de los recursos de terceros no conceden por sí solas derechos de publicación del conjunto de NeoVox Pro.
+### Generador del descriptor
+
+Las herramientas de validación del SDK incorporan [sheredom/json.h](https://github.com/sheredom/json.h) en dominio público, con [declaración Unlicense](ThirdParty/Licenses/sheredom-json.txt) incluida en la instantánea. El editor y el motor de audio no usan ese lector.
