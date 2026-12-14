@@ -1,6 +1,9 @@
 #include "Plugin/Plugin.h"
 #include "pluginterfaces/base/ibstream.h"
 #include "public.sdk/source/main/pluginfactory.h"
+#ifdef _WIN32
+#include "GUI/WinView.h"
+#endif
 #include <cstring>
 #include <string>
 
@@ -114,6 +117,7 @@ S::tresult PLUGIN_API Plugin::setState(S::IBStream* stream) {
         return S::kResultFalse;
     Session s;
     if(!codec::decode(p.data(),s)) return S::kResultFalse;
+    displayInitialized_=true;
     restore(s,false);
     return S::kResultOk;
 }
@@ -160,7 +164,21 @@ void Plugin::change(int p,float value) {
     setParamNormalized(p,n);
     performEdit(p,n);
 }
-S::IPlugView* PLUGIN_API Plugin::createView(S::FIDString) { return nullptr; }
+S::IPlugView* PLUGIN_API Plugin::createView(S::FIDString type) {
+#ifdef _WIN32
+    if(!type || std::strcmp(type,V::ViewType::kEditor)) return nullptr;
+    try {
+        if(!displayInitialized_) {
+            session_.ui=ui::savedDisplay();
+            displayInitialized_=true;
+        }
+        return ui::makeView(*this);
+    } catch(...) { return nullptr; }
+#else
+    (void)type;
+    return nullptr;
+#endif
+}
 S::FUnknown* makePlugin(void*) {
     try { return static_cast<V::IAudioProcessor*>(new Plugin); }
     catch(...) { return nullptr; }

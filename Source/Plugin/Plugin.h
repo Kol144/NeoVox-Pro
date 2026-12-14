@@ -44,6 +44,6 @@ private:
     Settings audio_;
     Engine engine_;
     int channels_=2;
-    bool active_=false;
+    bool active_=false, displayInitialized_=false;
 };
 } // namespace nv

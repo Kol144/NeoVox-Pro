@@ -11,3 +11,4 @@
 * Bandas complementarias con cruces suaves y solo. Corrección de la mezcla paralela en cascadas. Pruebas de anulación para cada etapa.
 * Análisis local de cuatro segundos con recomendaciones explícitas. FFT y espectrograma sincronizados en el consumidor de la interfaz.
 * Biblioteca inmutable de 16 presets, almacén local acotado, bancos A/B e historial de 64 operaciones manuales.
+* 2026-12-14. Vista VST3 nativa para Windows con paneles sencillo y avanzado, localización, biblioteca de ajustes, comparador, controles de cadena y análisis. Primera prueba de carga y captura en un host independiente.

@@ -79,6 +79,13 @@ if(NEOVOX_VST3)
     target_compile_definitions(NeoVoxPro PRIVATE NEOVOX_VERSION="${PROJECT_VERSION}" NOMINMAX)
     target_include_directories(NeoVoxPro PRIVATE "${sdk_root}")
     target_link_libraries(NeoVoxPro PRIVATE neovox sdk)
+    if(WIN32)
+        target_sources(NeoVoxPro PRIVATE Source/GUI/WinView.cpp Source/GUI/Panel.cpp
+            Source/GUI/Design.cpp Source/GUI/Interaction.cpp Source/GUI/Controls.cpp
+            Source/GUI/Layout.cpp Source/GUI/Plots.cpp Source/GUI/Review.cpp
+            Source/GUI/Modules.cpp Source/GUI/Library.cpp Source/GUI/Menus.cpp)
+        target_link_libraries(NeoVoxPro PRIVATE gdiplus gdi32 user32 shell32 psapi comdlg32 comctl32 ole32 uuid)
+    endif()
     set_target_properties(NeoVoxPro PROPERTIES
         PREFIX "" SUFFIX "${nv_ext}" OUTPUT_NAME "NeoVox Pro"
         CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
@@ -115,4 +122,12 @@ if(BUILD_TESTING)
     add_executable(preset_tests Tests/Presets.cpp)
     target_link_libraries(preset_tests PRIVATE neovox)
     add_test(NAME presets COMMAND preset_tests "${CMAKE_BINARY_DIR}")
+endif()
+if(BUILD_TESTING AND NEOVOX_VST3 AND WIN32)
+    add_executable(editor_tests Tests/Editor.cpp ${sdk_root}/public.sdk/source/common/memorystream.cpp)
+    target_compile_definitions(editor_tests PRIVATE NOMINMAX)
+    target_include_directories(editor_tests PRIVATE "${sdk_root}")
+    target_link_libraries(editor_tests PRIVATE neovox sdk gdiplus gdi32 user32 ole32)
+    add_dependencies(editor_tests NeoVoxPro)
+    add_test(NAME editor COMMAND editor_tests "$<TARGET_FILE:NeoVoxPro>" "${CMAKE_BINARY_DIR}/captures")
 endif()

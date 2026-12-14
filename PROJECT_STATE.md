@@ -17,3 +17,4 @@ Hito 6. Último commit de los nueve algoritmos 837c636. Pruebas de mezcla, solos
 Hitos 7–8. Núcleo de análisis y espectrograma verificado sin abrir el editor. Compila en ambas plataformas. Seis pruebas CTest correctas en Linux, base previa d682922. Próximo hito, enlazar las preferencias, historial y presets con el editor Win32.
 
 Subfase de 9–10. Lógica de presets e historial ya probada. Base previa cc1aeeb. Falta integrar los menús, controles gráficos y validar el host con editor.
+Hito de editor Win32. La compilación Windows incluye los controles y abre un editor HWND. Tests/Editor.cpp carga el módulo desde el disco y captura las dos vistas y la comparación sincronizada bajo Wine. Última base 6d67187. Pendiente optimizar el coste del dibujo, ampliar pruebas de interacción y completar pluginval. En Wine utilizar WINE_D3D_CONFIG=renderer=gdi para JUCE 8. Ver TEST_RESULTS.md antes de continuar.
