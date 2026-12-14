@@ -40,7 +40,7 @@ int main(int argc,char** argv) try {
     _setmode(_fileno(stdout),_O_BINARY);
 #endif
     const int sr=integer(argv[1]), channels=integer(argv[2]), block=integer(argv[3]), ref=integer(argv[4]);
-    if(!Engine::validRate(sr) || channels<1 || channels>2 || block<0 || block>16384 || ref<0 || ref>1)
+    if(!Engine::validRate(sr) || channels<1 || channels>2 || block<0 || block>16384 || ref<0 || ref>2)
         throw std::invalid_argument("Invalid format");
     Settings s;
     for(int i=5;i<argc;++i) {
@@ -57,7 +57,7 @@ int main(int argc,char** argv) try {
     Session state;
     state.current()=s;
     host.restore(state);
-    host.start(sr,channels,maxBlock,test::V::kSample32,test::V::kOffline,ref!=0);
+    host.start(sr,channels,maxBlock,test::V::kSample32,test::V::kOffline,ref);
     const int delay=int(host.processor->getLatencySamples());
 #else
     auto engine=std::make_unique<Engine>();
@@ -66,7 +66,7 @@ int main(int argc,char** argv) try {
 #endif
     const int frame=channels+ref;
     std::vector<float> io(maxBlock*frame);
-    std::array<std::vector<float>,3> buffers;
+    std::array<std::vector<float>,4> buffers;
     for(auto& v:buffers) v.resize(maxBlock);
     int flush=delay,skip=delay;
     unsigned seed=1209;
@@ -82,11 +82,13 @@ int main(int argc,char** argv) try {
         }
         for(int i=0;i<got;++i) for(int c=0;c<frame;++c) buffers[c][i]=io[i*frame+c];
         float* y[]={buffers[0].data(),buffers[1].data()};
+        auto* left=ref?buffers[channels].data():nullptr;
+        auto* right=ref>1?buffers[channels+1].data():nullptr;
 #ifdef NV_LOAD_PLUGIN
-        test::process(host,y,y,channels,got,ref?buffers[channels].data():nullptr);
+        test::process(host,y,y,channels,got,left,test::V::kOffline,nullptr,0,right);
 #else
         const float* x[]={y[0],y[1]};
-        engine->process(x,y,got,s,ref?buffers[channels].data():nullptr);
+        engine->process(x,y,got,s,left,right);
 #endif
         int first=std::min(got,skip);
         skip-=first;

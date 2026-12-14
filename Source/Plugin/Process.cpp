@@ -74,11 +74,15 @@ template<class T> void Plugin::processAudio(V::ProcessData& data) noexcept {
                 if(auto* y=buffers<T>(data.outputs[0])[c]) out[c]=y+start;
             }
         }
-        const T* ref=nullptr;
-        if(data.inputs && data.numInputs>1 && data.inputs[1].numChannels>0
-           && !(data.inputs[1].silenceFlags&1) && buffers<T>(data.inputs[1]) && buffers<T>(data.inputs[1])[0])
-            ref=buffers<T>(data.inputs[1])[0]+start;
-        engine_.process(in,out,stop-start,audio_,ref,false);
+        const T* ref[2]{};
+        if(data.inputs && data.numInputs>1) {
+            auto& aux=data.inputs[1];
+            if(auto** ptr=buffers<T>(aux)) {
+                for(int c=0;c<std::min(2,aux.numChannels);++c)
+                    if(!(aux.silenceFlags&(1ull<<c)) && ptr[c]) ref[c]=ptr[c]+start;
+            }
+        }
+        engine_.process(in,out,stop-start,audio_,ref[0],ref[1],false);
         start=stop;
         if(start>=data.numSamples) break;
     }

@@ -19,3 +19,4 @@
 * El hilo de audio usa una única comparación atómica por punto de automatización. Una edición posterior o un cambio de banco impiden que el punto sobrescriba el ajuste nuevo.
 * Ampliadas las pruebas de audio con una voz cantada real sin acompañamiento y una respuesta medida en una sala.
 * Conservado el audio alineado mientras se llenan las dos tramas de contexto de Denoise y Voice Isolation al salir de reposo.
+* Entrada auxiliar de dos canales con cancelación por mínimos cuadrados regularizada. El seguimiento del zumbido usa los dos canales sin sumar ondas que puedan cancelarse. La detección de tono también admite una voz situada a la derecha.

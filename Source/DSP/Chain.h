@@ -9,7 +9,7 @@
 #include "DSP/Modules/Isolation.h"
 
 namespace nv {
-using History=std::array<std::array<float,2*maxLength>,3>;
+using History=std::array<std::array<float,2*maxLength>,4>;
 class ChainProcessor {
     Transform fft_;
     Spectra spectrum_{},guide_{};
@@ -30,6 +30,7 @@ class ChainProcessor {
     Stereo beforeTime_{};
     std::array<float,moduleCount> activity_{};
     bool spectral_=false;
+    const float* monoGuide(const Geometry&,const History&,int offset) noexcept;
     void analyseSpeech(const Geometry&,const Samples&,const History&,Telemetry&) noexcept;
     void toTime(Stereo&,const Geometry&,const Samples&,bool final) noexcept;
     void toSpectrum(const Stereo&,const Geometry&,const Samples&) noexcept;

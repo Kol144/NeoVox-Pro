@@ -24,7 +24,9 @@ def render(program,x,sr=48000,block=256,ref=None,params=None):
     n=len(x)
     ch=1 if x.ndim==1 else x.shape[1]
     tool=list(program) if isinstance(program,(list,tuple)) else [str(program)]
-    command=tool+[str(sr),str(ch),str(block),str(int(ref is not None))]
+    aux=0 if ref is None else 1 if ref.ndim==1 else ref.shape[1]
+    if aux>2: raise ValueError('At most two reference channels')
+    command=tool+[str(sr),str(ch),str(block),str(aux)]
     for k,v in (params or {}).items():
         command.append(f'{key(k)}={v}')
     data=x if ref is None else np.column_stack((x,ref))

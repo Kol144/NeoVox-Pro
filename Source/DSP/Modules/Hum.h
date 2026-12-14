@@ -4,7 +4,8 @@
 namespace nv {
 class Hum {
     struct Tracker {
-        std::complex<double> phase{1,0}, amplitude{};
+        std::complex<double> phase{1,0};
+        std::array<std::complex<double>,2> amplitude{};
         float offset=0, strength=0;
         void analyse(const Stereo&, const Geometry&, double hz, float rms) noexcept;
     };

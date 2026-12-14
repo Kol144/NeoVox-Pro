@@ -21,7 +21,7 @@ public:
     // Always deliver exactly count samples without retaining host pointers.
     template<class T>
     void process(const T* const* src,T* const* dst,int count,const Settings& s,
-                 const T* reference=nullptr,bool measure=true) noexcept;
+                 const T* reference=nullptr,const T* secondReference=nullptr,bool measure=true) noexcept;
     Telemetry meters;
 private:
     struct State;

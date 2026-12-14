@@ -123,12 +123,13 @@ struct Host {
         running=false;
     }
     void start(int sr=48000,int channels=2,int bs=1024,int sample=V::kSample32,
-               int mode=V::kRealtime,bool ref=false) {
+               int mode=V::kRealtime,int referenceChannels=0) {
         stop();
-        V::SpeakerArrangement bus[2]={channels==2?V::SpeakerArr::kStereo:V::SpeakerArr::kMono,V::SpeakerArr::kMono};
+        V::SpeakerArrangement bus[2]={channels==2?V::SpeakerArr::kStereo:V::SpeakerArr::kMono,
+                                     referenceChannels==2?V::SpeakerArr::kStereo:V::SpeakerArr::kMono};
         ok(processor->setBusArrangements(bus,2,bus,1),"arrangement");
         ok(component->activateBus(V::kAudio,V::kInput,0,true),"main input");
-        ok(component->activateBus(V::kAudio,V::kInput,1,ref),"reference input");
+        ok(component->activateBus(V::kAudio,V::kInput,1,referenceChannels!=0),"reference input");
         ok(component->activateBus(V::kAudio,V::kOutput,0,true),"output");
         V::ProcessSetup setup{mode,sample,bs,double(sr)};
         ok(processor->setupProcessing(setup),"setupProcessing");

@@ -19,7 +19,7 @@ struct FpGuard {
 struct Engine::State {
     Geometry g;
     ChainProcessor chain;
-    std::array<std::array<float,2*maxLength>,3> history{};
+    History history{};
     Stereo dry{},wet{},frame{},overlap{};
     Samples window{};
     int fill=0;
@@ -103,6 +103,8 @@ void Engine::reset() noexcept {
     p.inEnergy=p.outEnergy=0;
     p.started=p.sleeping=false;
     meters.neuralFrames=0;
+    meters.humHz=meters.voice=0;
+    meters.sidechain=false;
     meters.block=0;meters.load=0;meters.blockMs=0;
     p.chain.reset();
     meters.inputPeak=meters.outputPeak=0;
@@ -111,7 +113,8 @@ void Engine::reset() noexcept {
 }
 
 template<class T> void Engine::process(const T* const* src,T* const* dst,int count,
-                                      const Settings& s,const T* reference,bool measure) noexcept {
+                                      const Settings& s,const T* reference,
+                                      const T* secondReference,bool measure) noexcept {
     if(count<=0 || !dst) return;
     [[maybe_unused]] FpGuard guard;
     using Clock=std::chrono::steady_clock;
@@ -132,6 +135,7 @@ template<class T> void Engine::process(const T* const* src,T* const* dst,int cou
             p.history[c][index]=sample;
         }
         p.history[2][index]=reference?sanitize(float(reference[i])):0;
+        p.history[3][index]=secondReference?sanitize(float(secondReference[i])):0;
         p.wetMix+=p.smoothCoeff*(wet-p.wetMix);
         p.gainSmooth+=p.smoothCoeff*(trim-p.gainSmooth);
         float visualIn=0,visualOut=0;
@@ -148,9 +152,9 @@ template<class T> void Engine::process(const T* const* src,T* const* dst,int cou
     const float decay=std::exp(-count/(g.rate*.25f));
     meters.inputPeak=std::max(inputPeak,meters.inputPeak.load(std::memory_order_relaxed)*decay);
     meters.outputPeak=std::max(outputPeak,meters.outputPeak.load(std::memory_order_relaxed)*decay);
-    meters.sidechain=reference!=nullptr;
+    meters.sidechain=reference || secondReference;
     if(measure) meters.measure(count,std::chrono::duration<float,std::milli>(Clock::now()-start).count());
 }
-template void Engine::process(const float* const*,float* const*,int,const Settings&,const float*,bool) noexcept;
-template void Engine::process(const double* const*,double* const*,int,const Settings&,const double*,bool) noexcept;
+template void Engine::process(const float* const*,float* const*,int,const Settings&,const float*,const float*,bool) noexcept;
+template void Engine::process(const double* const*,double* const*,int,const Settings&,const double*,const double*,bool) noexcept;
 } // namespace nv

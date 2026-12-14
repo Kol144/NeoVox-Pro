@@ -43,19 +43,24 @@ void ChainProcessor::toTime(Stereo& x,const Geometry& g,const Samples& w,bool fi
     spectral_=false;
 }
 
-void ChainProcessor::analyseSpeech(const Geometry& g,const Samples& w,const History& past,Telemetry& t) noexcept {
-    const float* src=past[0].data()+g.latency()-g.length;
-    const float* right=past[1].data()+g.latency()-g.length;
-    const bool dual=g.channels==2 && g.quality==Quality::Ultra;
-    if(g.channels==2 && !dual) {
-        float total=0,mid=0;
-        for(int i=0;i<g.length;++i) {
-            mono_[i]=(src[i]+right[i])*.5f;
-            total+=src[i]*src[i]+right[i]*right[i];
-            mid+=mono_[i]*mono_[i];
-        }
-        if(mid>.035f*total) src=mono_.data();
+const float* ChainProcessor::monoGuide(const Geometry& g,const History& past,int offset) noexcept {
+    const float* left=past[0].data()+offset;
+    if(g.channels==1) return left;
+    const float* right=past[1].data()+offset;
+    float total=0,mid=0;
+    for(int i=0;i<g.length;++i) {
+        mono_[i]=(left[i]+right[i])*.5f;
+        total+=left[i]*left[i]+right[i]*right[i];
+        mid+=mono_[i]*mono_[i];
     }
+    // A strong side-only signal must not disappear from the guide.
+    return mid>.035f*total ? mono_.data() : left;
+}
+void ChainProcessor::analyseSpeech(const Geometry& g,const Samples& w,const History& past,Telemetry& t) noexcept {
+    const int offset=g.latency()-g.length;
+    const bool dual=g.channels==2 && g.quality==Quality::Ultra;
+    const float* src=dual?past[0].data()+offset:monoGuide(g,past,offset);
+    const float* right=past[1].data()+offset;
     fft_.forward(src,guide_[0].data(),w.data());
     if(dual) fft_.forward(right,guide_[1].data(),w.data());
     t.neuralFrames.fetch_add(dual?2:1,std::memory_order_relaxed);
@@ -89,9 +94,15 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
     if(!bands_.active || !s.mix(DeBreath)) breath_.reset();
     if(!bands_.active || !s.mix(DeBleed)) bleed_.reset();
     if(bands_.active && (s.mix(Isolation)>0 || s.mix(DeWind)>0 || s.mix(DeBreath)>0 || s.mix(DeBleed)>0))
-        pitch_.detect(history[0].data(),g);
-    if(bands_.active && s.mix(DeBleed)>0)
-        fft_.forward(history[2].data(),guide_[0].data(),window.data());
+        pitch_.detect(monoGuide(g,history,0),g);
+    if(bands_.active && s.mix(DeBleed)>0) {
+        for(int ch=0;ch<2;++ch) {
+            const auto* ref=history[2+ch].data();
+            if(std::any_of(ref,ref+g.length,[](float v){return v!=0.f;}))
+                fft_.forward(ref,guide_[ch].data(),window.data());
+            else std::fill_n(guide_[ch].data(),g.bins(),Complex{});
+        }
+    }
     Settings full=s;
     for(auto m:s.order()) {
         // A freshly woken neural stream has no aligned estimate yet.
@@ -120,7 +131,7 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
             case Isolation: isolation_.process(spectrum_,g,full,bands_,speech_,pitch_); break;
             case DeWind: wind_.process(spectrum_,g,full,bands_,pitch_); break;
             case DeBreath: breath_.process(spectrum_,g,full,bands_,pitch_); break;
-            case DeBleed: bleed_.process(spectrum_,guide_[0],g,full,bands_,pitch_); break;
+            case DeBleed: bleed_.process(spectrum_,guide_,g,full,bands_,pitch_); break;
             case moduleCount: break;
         }
         // A module's wet amount blends its complete result. Changing the

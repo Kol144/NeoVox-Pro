@@ -5,17 +5,25 @@ namespace nv {
 namespace { constexpr double tau=2*std::numbers::pi; }
 void Hum::Tracker::analyse(const Stereo& x,const Geometry& g,double hz,float rms) noexcept {
     const auto turn=std::polar(1.,-tau*hz/g.rate);
-    std::complex<double> sum{};
+    std::array<std::complex<double>,2> sum{};
     for(int i=0;i<g.hop();++i) {
-        sum+=phase*double(x[0][i]);
+        for(int ch=0;ch<g.channels;++ch) sum[ch]+=phase*double(x[ch][i]);
         phase*=turn;
     }
-    const auto prev=amplitude;
     const double a=std::exp(-g.hopMs()/135.);
-    amplitude=a*prev + (1.-a)*sum/double(g.hop());
-    strength=float(std::abs(amplitude)*1.41421356)/(rms+.00001f);
-    if(strength>.03f && std::abs(prev)>1e-7) {
-        float change=float(std::arg(amplitude*std::conj(prev))*1000./(tau*g.hopMs()));
+    // Sum channel powers and phase increments, never the waveforms. The
+    // estimate is shared, even for one-sided or opposite-polarity hum.
+    std::complex<double> increment{};
+    double power=0;
+    for(int ch=0;ch<g.channels;++ch) {
+        const auto prev=amplitude[ch];
+        amplitude[ch]=a*prev+(1.-a)*sum[ch]/double(g.hop());
+        power+=std::norm(amplitude[ch]);
+        increment+=amplitude[ch]*std::conj(prev);
+    }
+    strength=float(std::sqrt(2*power/g.channels))/(rms+.00001f);
+    if(strength>.03f && std::abs(increment)>1.e-14) {
+        float change=float(std::arg(increment)*1000./(tau*g.hopMs()));
         offset=follow(offset,std::clamp(change,-2.f,2.f),270,g.hopMs());
     }
 }
@@ -24,7 +32,9 @@ void Hum::process(Stereo& x,const Geometry& g,const Settings& s) noexcept {
     const int mode=int(s.get(DeHum,Mode));
     if(lastMode_!=mode) { reset(); lastMode_=mode; }
     float sum=1e-12f;
-    for(int i=0;i<g.hop();++i) sum+=x[0][i]*x[0][i];
+    for(int ch=0;ch<g.channels;++ch)
+        for(int i=0;i<g.hop();++i) sum+=x[ch][i]*x[ch][i];
+    sum/=g.channels;
     meanPower_=follow(meanPower_,sum/g.hop(),155,g.hopMs());
     const float rms=std::sqrt(std::max(meanPower_,sum/g.hop()*.35f));
     float hz=s.get(DeHum,Frequency);

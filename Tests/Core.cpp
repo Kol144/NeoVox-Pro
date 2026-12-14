@@ -137,5 +137,25 @@ static void checkHum() {
         REQUIRE(eo<ei*.02);
         REQUIRE(std::abs(e->meters.humHz.load()-f)<.2f);
     }
+    for(bool inverted:{false,true}) {
+        e->prepare(48000,2,Quality::Balanced);
+        double ei=0,eo=0;
+        for(int pass=0;pass<300;++pass) {
+            std::array<float,480> l,r;
+            for(int i=0;i<480;++i) {
+                r[i]=.25f*float(std::sin((i+480*pass)*60.32*2*std::numbers::pi/48000));
+                l[i]=inverted?-r[i]:0.f;
+                if(pass>=200) ei+=r[i]*r[i];
+            }
+            float* audio[]={l.data(),r.data()};
+            e->process(audio,audio,480,s);
+            for(int i=0;i<480;++i) {
+                if(pass>=200) eo+=r[i]*r[i];
+                REQUIRE(inverted ? std::abs(l[i]+r[i])<1.e-6f : l[i]==0.f);
+            }
+        }
+        std::printf("Stereo hum %s, attenuation %.1f dB\n",inverted?"inverted":"right only",10*std::log10(ei/eo));
+        REQUIRE(eo<ei*.02 && std::abs(e->meters.humHz.load()-60.32f)<.2f);
+    }
 }
 int main() { checkState(); checkTransform(); checkSizes(); checkStreaming(); checkHum(); }
