@@ -167,11 +167,18 @@ void Dfn::decodeFilter(float* taps) noexcept {
     }
 }
 bool Dfn::infer(const ErbBands& erb,const Features& spec,Output& out) noexcept {
+    if(!beginFrame(erb,spec)) return false;
+    decodeErb(out.mask);
+    return finishFrame(out);
+}
+bool Dfn::beginFrame(const ErbBands& erb,const Features& spec) noexcept {
     if(!w_) return false;
     erbs_[0]=erbs_[1]; erbs_[1]=erbs_[2]; erbs_[2]=erb;
     fft_[0]=fft_[1]; fft_[1]=fft_[2]; fft_[2]=spec;
     encode();
-    decodeErb(out.mask);
+    return true;
+}
+bool Dfn::finishFrame(Output& out) noexcept {
     decodeFilter(out.filter.data());
     float pred=w_[snrB];
     for(int i=0;i<512;++i) pred+=embedding_[i]*w_[snrW+i];

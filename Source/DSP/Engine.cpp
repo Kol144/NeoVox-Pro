@@ -22,18 +22,22 @@ struct Engine::State {
     History history{};
     Stereo dry{},wet{},frame{},overlap{};
     Samples window{};
-    int fill=0;
+    int fill=0,phase=0,nextPhase=-1;
+    bool priming=false;
     float wetMix=1, makeUp=1, gainSmooth=1, smoothCoeff=1;
     float inEnergy=0,outEnergy=0;
     bool started=false,sleeping=false;
 
-    void advance(const Settings& s,Telemetry& t) noexcept {
+    void shift() noexcept {
         const int h=g.hop();
-        for(int ch=0;ch<g.channels;++ch) {
-            const float* past=history[ch].data();
-            std::copy_n(past,h,dry[ch].data());
-            std::copy_n(past,g.length,frame[ch].data());
-        }
+        for(auto& channel:history)
+            std::memmove(channel.data(),channel.data()+h,(g.latency()-h)*sizeof(float));
+        fill=phase=0;
+        nextPhase=g.deep()?h/g.slots():-1;
+    }
+    void begin(const Settings& s,Telemetry& t) noexcept {
+        for(int ch=0;ch<g.channels;++ch)
+            std::copy_n(history[ch].data(),g.length,frame[ch].data());
         // Let the wet ramp finish before parking the processing chain.
         // Keep the delayed dry path and the overlap valid at every hop, so
         // returning from bypass cannot reveal a hole or an old frame.
@@ -48,8 +52,47 @@ struct Engine::State {
             }
             for(int ch=0;ch<g.channels;++ch)
                 for(int i=0;i<g.length;++i) frame[ch][i]*=window[i];
-        } else chain.render(frame,g,s,t,window,history);
+        } else {
+            chain.begin(frame,g,s,t,window,history);
+            chain.group(0,frame,g,t,window);
+        }
         sleeping=asleep;
+    }
+    void step(const Settings& s,Telemetry& t) noexcept {
+        // History [0,4h) stays immutable while [4h,5h) receives new input.
+        // Fixed sample offsets, not callback sizes, schedule bounded work.
+        const int net=g.networkPhases();
+        if(phase<net) {
+            const bool parked=!phase && sleeping && (s[MasterBypass]>.5f || s[MasterMix]<=0);
+            const bool ran=!parked && chain.inferencePhase(phase,g,s,window,history,t);
+            phase=ran?phase+1:net;
+        } else if(phase==net) {
+            begin(s,t);
+            ++phase;
+        } else {
+            if(!sleeping) chain.group(1,frame,g,t,window);
+            ++phase;
+        }
+        nextPhase=phase+1<g.slots()?(phase+1)*g.hop()/g.slots():-1;
+    }
+    void advance(const Settings& s,Telemetry& t) noexcept {
+        if(priming) {
+            priming=false;
+            sleeping=wetMix==0;
+            shift();
+            return;
+        }
+        if(!g.spreadGroups()) {
+            begin(s,t);
+            if(!sleeping) chain.group(1,frame,g,t,window);
+        }
+        if(!sleeping) {
+            chain.group(2,frame,g,t,window);
+            chain.finish(frame,g,t,window);
+        }
+        const int h=g.hop();
+        for(int ch=0;ch<g.channels;++ch)
+            std::copy_n(history[ch].data(),h,dry[ch].data());
         double ei=0,eo=0;
         for(int ch=0;ch<g.channels;++ch) {
             for(int i=0;i<h;++i) {
@@ -66,9 +109,7 @@ struct Engine::State {
         if(s[LevelMatch]>.5f && inEnergy>1e-7f)
             ratio=std::clamp(std::sqrt(inEnergy/(outEnergy+1e-12f)),.5f,2.f);
         makeUp=follow(makeUp,ratio,120,g.hopMs());
-        for(auto& channel:history)
-            std::memmove(channel.data(),channel.data()+h,(g.latency()-h)*sizeof(float));
-        fill=0;
+        shift();
     }
 };
 Engine::Engine():state_(std::make_unique<State>()) { prepare(44100,2,Quality::Balanced); }
@@ -98,7 +139,9 @@ void Engine::reset() noexcept {
     auto& p=*state_;
     for(auto& v:p.history) v.fill(0);
     for(auto* a:{&p.dry,&p.wet,&p.overlap}) for(auto& v:*a) v.fill(0);
-    p.fill=0;
+    p.fill=p.phase=0;
+    p.nextPhase=-1;
+    p.priming=p.g.deep();
     p.makeUp=p.wetMix=p.gainSmooth=1;
     p.inEnergy=p.outEnergy=0;
     p.started=p.sleeping=false;
@@ -147,7 +190,8 @@ template<class T> void Engine::process(const T* const* src,T* const* dst,int cou
             visualIn+=dry; visualOut+=y;
         }
         if(display) meters.monitor.push({visualIn/g.channels,visualOut/g.channels});
-        if(++p.fill==g.hop()) p.advance(s,meters);
+        if(++p.fill==p.nextPhase) p.step(s,meters);
+        if(p.fill==g.hop()) p.advance(s,meters);
     }
     const float decay=std::exp(-count/(g.rate*.25f));
     meters.inputPeak=std::max(inputPeak,meters.inputPeak.load(std::memory_order_relaxed)*decay);

@@ -19,6 +19,11 @@ public:
     void reset() noexcept;
     bool infer(const ErbBands& erb,const Features& realImag,Output& out) noexcept;
 private:
+    // Only the streaming driver may split one recurrent update. The public
+    // synchronous path and staged path use exactly the same operations.
+    friend class DeepStream;
+    bool beginFrame(const ErbBands&,const Features&) noexcept;
+    bool finishFrame(Output&) noexcept;
     using Hidden=std::array<float,256>;
     using Embedding=std::array<float,512>;
     using FeatureMap=std::array<float,6144>;

@@ -24,7 +24,7 @@ void DeepStream::reset() noexcept {
     model_.reset();
 }
 
-bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,float& snr) noexcept {
+bool DeepStream::begin(const Spectrum& in,const Geometry& g) noexcept {
     auto& newest=frames_[cursor_];
     const float bin=g.binHz();
     for(int i=0;i<=480;++i) {
@@ -47,9 +47,10 @@ bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,flo
         features[i]=newest[i].real()*norm;
         features[i+96]=newest[i].imag()*norm;
     }
-    if(!model_.infer(erb,features,output_)) return false;
-    snr=output_.localSnr;
-
+    return model_.beginFrame(erb,features);
+}
+bool DeepStream::finish(const Geometry& g,Spectrum& result) noexcept {
+    if(!model_.finishFrame(output_)) return false;
     Slice ratio;
     int k=0;
     for(int b=0;b<32;++b)
@@ -71,7 +72,7 @@ bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,flo
         if(amp>maxGain) v*=maxGain/amp;
         ratio[f]=v;
     }
-    for(int i=0;i<g.bins();++i) result[i]=at(ratio,i*bin/50.f);
+    for(int i=0;i<g.bins();++i) result[i]=at(ratio,i*g.binHz()/50.f);
     cursor_=(cursor_+1)%5;
     return true;
 }
@@ -90,18 +91,32 @@ void Speech::reset() noexcept {
 void Speech::suspend() noexcept {
     if(context_!=0) reset();
 }
-bool Speech::process(const Spectrum& in,const Spectrum* other,const Geometry& g) noexcept {
-    context_=g.deep()?std::min(3,context_+1):3;
-    if(!g.deep()) { voice=fast_.infer(in,g,gains); return true; }
-    float snr;
-    if(!mid_.infer(in,g,gains,snr)) { reset(); return false; }
-    if(other) {
-        float snr2;
-        if(!second_.infer(*other,g,alternate_,snr2)) { reset(); return false; }
-        snr=std::max(snr,snr2);
-        // Power-weighted stereo estimate. Anti-phase content remains audible.
+bool Speech::step(int phase,const Spectra& guide,const Geometry& g) noexcept {
+    if(!g.deep()) {
+        context_=3;
+        voice=fast_.infer(guide[0],g,gains);
+        return true;
+    }
+    const int ch=phase/3;
+    auto& stream=ch?second_:mid_;
+    switch(phase%3) {
+        case 0:
+            if(stream.begin(guide[ch],g)) return true;
+            reset();
+            return false;
+        case 1:
+            stream.mask();
+            return true;
+        default:
+            if(!stream.finish(g,ch?alternate_:gains)) { reset();return false; }
+    }
+    if(phase+1<g.networkPhases()) return true;
+    context_=std::min(3,context_+1);
+    float snr=mid_.output_.localSnr;
+    if(ch) {
+        snr=std::max(snr,second_.output_.localSnr);
         for(int i=0;i<g.bins();++i) {
-            float left=std::norm(in[i]),right=std::norm((*other)[i]);
+            float left=std::norm(guide[0][i]),right=std::norm(guide[1][i]);
             float w=(right+1.e-8f)/(left+right+2.e-8f);
             gains[i]+=(alternate_[i]-gains[i])*w;
         }

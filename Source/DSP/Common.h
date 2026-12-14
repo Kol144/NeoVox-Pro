@@ -22,6 +22,16 @@ inline float smoothStep(float x) noexcept { x=bound(x); return x*x*(3-2*x); }
 inline float follow(float previous,float target,float timeMs,float stepMs) noexcept {
     return target + (previous-target)*std::exp(-stepMs/std::max(.01f,timeMs));
 }
+// Attack/release pair for per-bin envelopes. Compute exponentials only once
+// per frame, even when several thousand bins share the same time constants.
+struct Envelope {
+    float up,down;
+    Envelope(float stepMs,float attackMs,float releaseMs) noexcept
+        :up(std::exp(-stepMs/attackMs)),down(std::exp(-stepMs/releaseMs)) {}
+    float operator()(float previous,float target) const noexcept {
+        return target+(previous-target)*(target>previous?up:down);
+    }
+};
 struct Geometry {
     int length=960, channels=2;
     float rate=48000;
@@ -31,7 +41,15 @@ struct Geometry {
     float binHz() const noexcept { return rate/length; }
     float hopMs() const noexcept { return 1000.f*hop()/rate; }
     bool deep() const noexcept { return quality==Quality::Balanced || quality==Quality::Ultra; }
-    int latency() const noexcept { return length*(deep()?2:1); }
+    bool dual() const noexcept { return quality==Quality::Ultra && channels==2; }
+    int networkPhases() const noexcept { return deep()?(dual()?6:3):1; }
+    // Avoid squeezing two heavy neural phases into one 64-sample block.
+    // On shorter hops the final three groups fit better at a single boundary.
+    bool spreadGroups() const noexcept { return deep() && hop()>=64*(networkPhases()+3); }
+    int slots() const noexcept { return networkPhases()+(spreadGroups()?3:1); }
+    // Deep modes reserve two hops of future context and one hop of CPU
+    // scheduling beyond the synthesis window. Fast modes run synchronously.
+    int latency() const noexcept { return deep()?5*hop():length; }
     static Geometry make(double sr,int channels,Quality q) noexcept {
         int n=(int(std::lround(sr*.01)))*2;
         if (q==Quality::Live || q==Quality::Eco) {

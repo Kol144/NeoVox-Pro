@@ -44,6 +44,7 @@ void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Band
     const float sensitivity=s.get(Isolation,Sensitivity)*.01f;
     const float preserve=s.get(Isolation,Preserve)*.01f;
     const float amount=s.mix(Isolation);
+    const Envelope smooth(g.hopMs(),3.f,23.f);
     const bool stereo=g.channels==2;
     for(int i=0;i<g.bins();++i) {
         const float freq=i*g.binHz();
@@ -65,7 +66,7 @@ void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Band
     }
     for(int i=0;i<g.bins();++i) {
         float w=target_[i]*.68f+.16f*(target_[std::max(0,i-1)]+target_[std::min(g.bins()-1,i+1)]);
-        if(!first_) w=follow(prior_[i],w,w>prior_[i]?3.f:23.f,g.hopMs());
+        if(!first_) w=smooth(prior_[i],w);
         prior_[i]=w;
         const float a=amount*bands.reduction[i];
         const float midGain=mix(1,w,a);

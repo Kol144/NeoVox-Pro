@@ -14,7 +14,11 @@ class DeepStream {
 public:
     void reset() noexcept;
     bool valid() const noexcept { return model_.valid(); }
-    bool infer(const Spectrum& in,const Geometry& g,Spectrum& result,float& snr) noexcept;
+private:
+    friend class Speech;
+    bool begin(const Spectrum&,const Geometry&) noexcept;
+    void mask() noexcept { model_.decodeErb(output_.mask); }
+    bool finish(const Geometry&,Spectrum&) noexcept;
 };
 
 class Speech {
@@ -28,7 +32,9 @@ public:
     void prepare(const Geometry& g) noexcept;
     void reset() noexcept;
     bool valid() const noexcept { return mid_.valid(); }
-    bool process(const Spectrum&,const Spectrum* other,const Geometry&) noexcept;
+    // Execute consecutive phases for a single aligned guide. A mono
+    // prediction takes three phases, independent L/R predictions take six.
+    bool step(int phase,const Spectra& guide,const Geometry&) noexcept;
     void suspend() noexcept;
     // The full model estimates the frame two hops behind its input.
     bool ready() const noexcept { return context_==3; }

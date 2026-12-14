@@ -56,35 +56,47 @@ const float* ChainProcessor::monoGuide(const Geometry& g,const History& past,int
     // A strong side-only signal must not disappear from the guide.
     return mid>.035f*total ? mono_.data() : left;
 }
-void ChainProcessor::analyseSpeech(const Geometry& g,const Samples& w,const History& past,Telemetry& t) noexcept {
-    const int offset=g.latency()-g.length;
-    const bool dual=g.channels==2 && g.quality==Quality::Ultra;
-    const float* src=dual?past[0].data()+offset:monoGuide(g,past,offset);
-    const float* right=past[1].data()+offset;
-    fft_.forward(src,guide_[0].data(),w.data());
-    if(dual) fft_.forward(right,guide_[1].data(),w.data());
-    t.neuralFrames.fetch_add(dual?2:1,std::memory_order_relaxed);
-    if(!speech_.process(guide_[0],dual?&guide_[1]:nullptr,g)) {
+bool ChainProcessor::inferencePhase(int phase,const Geometry& g,const Settings& s,
+                                    const Samples& w,const History& past,Telemetry& t) noexcept {
+    if(phase==0) {
+        bool band=false;
+        for(int i=0;i<6;++i) band|=s[BandEnabled+i]>.5f && s[BandDepth+i]>0;
+        if(!band || (s.mix(Denoise)<=0 && s.mix(Isolation)<=0)) {
+            speech_.suspend();
+            t.voice.store(0,std::memory_order_relaxed);
+            return false;
+        }
+    }
+    if(phase%3==0) {
+        const int offset=g.deep()?g.length:0;
+        const int ch=phase/3;
+        const auto* src=g.dual()?past[ch].data()+offset:monoGuide(g,past,offset);
+        fft_.forward(src,guide_[ch].data(),w.data());
+    }
+    if(!speech_.step(phase,guide_,g)) {
         t.faults.fetch_add(1,std::memory_order_relaxed);
         t.modelOk=false;
+        t.voice.store(0,std::memory_order_relaxed);
+        return false;
     }
-    t.voice.store(speech_.ready()?speech_.voice:0.f,std::memory_order_relaxed);
+    if(!g.deep() || phase%3==2) t.neuralFrames.fetch_add(1,std::memory_order_relaxed);
+    if(phase+1==g.networkPhases()) t.voice.store(speech_.ready()?speech_.voice:0.f,std::memory_order_relaxed);
+    return true;
 }
 
-void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Telemetry& t,
+void ChainProcessor::begin(Stereo& x,const Geometry& g,const Settings& s,Telemetry& t,
                             const Samples& window,const History& history) noexcept {
     spectral_=false;
     bands_.update(g,s);
-    const bool show=t.monitor.enabled.load(std::memory_order_relaxed);
-    std::array<float,6> original{},processed{};
-    if(show) {
+    show_=t.monitor.enabled.load(std::memory_order_relaxed);
+    if(show_) {
         toSpectrum(x,g,window);
-        bands_.energy(spectrum_,g,original);
+        bands_.energy(spectrum_,g,original_);
         spectral_=false;
     }
     const bool needNet=bands_.active && (s.mix(Denoise)>0 || s.mix(Isolation)>0);
-    if(needNet) analyseSpeech(g,window,history,t);
-    else { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
+    if(!g.deep()) inferencePhase(0,g,s,window,history,t);
+    else if(!needNet) { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
     if(!speech_.ready() || !s.mix(Denoise)) denoiser_.reset();
     if(!s.mix(DeHum)) hum_.reset();
     if(!s.mix(DeClip)) clip_.reset();
@@ -103,8 +115,17 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
             else std::fill_n(guide_[ch].data(),g.bins(),Complex{});
         }
     }
-    Settings full=s;
-    for(auto m:s.order()) {
+    settings_=s;
+    full_=s;
+    order_=s.order();
+}
+void ChainProcessor::group(int index,Stereo& x,const Geometry& g,Telemetry& t,const Samples& window) noexcept {
+    static_assert(moduleCount==9);
+    const auto& s=settings_;
+    auto& full=full_;
+    const bool show=show_;
+    for(int pos=index*3;pos<index*3+3;++pos) {
+        const auto m=order_[pos];
         // A freshly woken neural stream has no aligned estimate yet.
         // Leave those frames untouched instead of applying an empty filter.
         const bool waiting=(m==Denoise || m==Isolation) && !speech_.ready();
@@ -163,15 +184,19 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
             t.activity[m].store(activity_[m],std::memory_order_relaxed);
         }
     }
+}
+void ChainProcessor::finish(Stereo& x,const Geometry& g,Telemetry& t,const Samples& window) noexcept {
+    const bool show=show_;
     t.humHz.store(hum_.frequency(),std::memory_order_relaxed);
     if(show || bands_.solo) {
         const bool timeOnly=!spectral_ && !bands_.solo;
         toSpectrum(x,g,window);
         if(timeOnly) spectral_=false;
         if(show) {
+            std::array<float,6> processed{};
             bands_.energy(spectrum_,g,processed);
             for(int i=0;i<6;++i) {
-                float d=10*std::log10((original[i]+1.e-13f)/(processed[i]+1.e-13f));
+                float d=10*std::log10((original_[i]+1.e-13f)/(processed[i]+1.e-13f));
                 t.reduction[i].store(std::clamp(d,-36.f,90.f),std::memory_order_relaxed);
             }
         }

@@ -16,6 +16,7 @@ void Room::process(Spectra& x,const Geometry& g,const Settings& s,const Bands& b
     const float protect=s.get(DeReverb,Preserve)*.01f;
     const float decay=std::exp(-13.81551f*g.hopMs()/s.get(DeReverb,Release));
     const float amount=s.mix(DeReverb);
+    const Envelope smooth(g.hopMs(),2.f,14.f);
     const float mu=.08f+.18f*sense;
     const float loss=1.f-.0018f*g.hopMs()/10.f;
     const float eps=1.e-11f*g.length;
@@ -66,7 +67,7 @@ void Room::process(Spectra& x,const Geometry& g,const Settings& s,const Bands& b
     }
     for(int f=0;f<g.bins();++f) {
         const float avg=.65f*newGain_[f]+.175f*(newGain_[std::max(0,f-1)]+newGain_[std::min(g.bins()-1,f+1)]);
-        const float keep=gain_[f]=follow(gain_[f],avg,avg>gain_[f]?2.f:14.f,g.hopMs());
+        const float keep=gain_[f]=smooth(gain_[f],avg);
         const float blend=amount*bands.reduction[f];
         for(int c=0;c<g.channels;++c) {
             const Complex before=x[c][f];

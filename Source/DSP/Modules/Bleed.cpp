@@ -33,6 +33,7 @@ void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settin
     const float sensitivity=s.get(DeBleed,Sensitivity)*.01f;
     const float preserve=s.get(DeBleed,Preserve)*.01f;
     const float amount=s.mix(DeBleed);
+    const Envelope bed(g.hopMs(),360.f,145.f),smooth(g.hopMs(),13.f,5.f);
     const float adaptation=1-std::exp(-g.hopMs()/(180.f-95*sensitivity));
     const float eps=std::max(1.e-11f,energy*1.e-9f);
     const float refFloor=std::max(1.e-11f,refEnergy*1.e-8f);
@@ -40,7 +41,7 @@ void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settin
         const float freq=k*g.binHz(),p=previous_[k];
         const float harmonic=pitch.harmonic(freq,g.binHz());
         const float vocalProtect=bound(preserve*(harmonic+.33f*pitch.confidence));
-        background_[k]=first_?p:follow(background_[k],p,p>background_[k]?360.f:145.f,g.hopMs());
+        background_[k]=first_?p:bed(background_[k],p);
         const float steady=bound(background_[k]/(p+eps));
         const float transient=smoothStep((fluxRatio-.32f)*1.62f)*bound(1-2*steady);
         const float bass=1-smoothStep((freq-65)/130);
@@ -48,7 +49,7 @@ void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settin
         float bleed=bound(.31f*steady+.72f*transient+.5f*bass+.7f*offCentre);
         bleed*=1-vocalProtect;
         const float keep=1-bound(bleed*(.46f+.66f*sensitivity));
-        prior_[k]=first_?keep:follow(prior_[k],keep,keep>prior_[k]?13.f:5.f,g.hopMs());
+        prior_[k]=first_?keep:smooth(prior_[k],keep);
 
         if(!referenceFrames_) {
             const float scale=1-amount*bands.reduction[k]*(1-prior_[k]);
