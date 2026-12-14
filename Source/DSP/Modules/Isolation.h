@@ -10,9 +10,15 @@ struct Pitch {
 };
 class Isolator {
     Curve prior_{},target_{};
+    // A circular histogram of stereo directions with decaying evidence.
+    struct Vote { float diagonal=0,cross=0,energy=0; };
+    static constexpr int sectors=32;
+    std::array<Vote,sectors> direct_{};
+    struct Projection { float left=.5f,cross=.5f,strength=0; };
+    Projection direction(const Spectra&,const Geometry&,const Speech&) noexcept;
     bool first_=true;
 public:
-    void reset() noexcept { first_=true; }
+    void reset() noexcept { first_=true;direct_={}; }
     void process(Spectra&,const Geometry&,const Settings&,const Bands&,const Speech&,const Pitch&) noexcept;
 };
 } // namespace nv

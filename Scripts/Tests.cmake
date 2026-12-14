@@ -16,6 +16,7 @@ nv_test(analysis Analysis)
 nv_test(preset Presets "${CMAKE_BINARY_DIR}")
 nv_test(realtime Realtime)
 nv_test(scheduling Scheduling)
+nv_test(spatial Spatial)
 
 add_executable(neovox_render Tests/Render.cpp)
 target_link_libraries(neovox_render PRIVATE neovox)

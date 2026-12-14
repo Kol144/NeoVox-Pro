@@ -29,3 +29,6 @@
 * La biblioteca comprueba también alias de dispositivos de Windows y limita la creación a los 256 nombres que caben en el menú.
 * Se añaden los datos de versión del PE y un instalador Windows x64 opcional en español o inglés. Verifica los tres recursos contra SHA-256, comprueba los datos escritos y publica una carpeta nueva sin sobrescribir instalaciones.
 * Empaquetador determinista y verificador local de distribuciones. Flujo manual de Windows x64 con dependencias de desarrollo por hash, pruebas de audio, relectura, instalación temporal y validación del plugin extraído.
+## 0.9.1 · revisión de la imagen estéreo
+
+* Voice Isolation estima la dirección a partir de las zonas del espectro con evidencia de voz. Retiene la posición de una fuente coherente, incluso cuando cambia de canal. Pruebas sobre mezclas con distintas panorámicas y acompañamientos estéreo reales.

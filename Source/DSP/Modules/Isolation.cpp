@@ -1,4 +1,5 @@
 #include "DSP/Modules/Isolation.h"
+#include <numbers>
 
 namespace nv {
 void Pitch::detect(const float* x,const Geometry& g) noexcept {
@@ -39,6 +40,58 @@ float Pitch::harmonic(float f,float bin) const noexcept {
     const float width=std::max(.9f*bin,.015f*f);
     return confidence*bound(1-distance/(width*1.65f))*bound((7600-f)/4200);
 }
+Isolator::Projection Isolator::direction(const Spectra& x,const Geometry& g,const Speech& net) noexcept {
+    // Accumulate evidence per spatial direction. A single covariance
+    // averages simultaneous sources, shifting the apparent voice position.
+    const float decay=std::exp(-g.hopMs()/220.f);
+    for(auto& bin:direct_) {
+        bin.diagonal*=decay; bin.cross*=decay; bin.energy*=decay;
+    }
+    Vote frame{};
+    constexpr float radiansToSector=sectors/(2*std::numbers::pi_v<float>);
+    for(int k=0;k<g.bins();++k) {
+        const float l=std::norm(x[0][k]),r=std::norm(x[1][k]);
+        const float p=l+r;
+        if(p<1.e-14f) continue;
+        const float d=l-r,e=2*(x[0][k]*std::conj(x[1][k])).real();
+        frame.diagonal+=d;
+        frame.cross+=e;
+        frame.energy+=p;
+        if(!k || k*g.binHz()>=6200) continue;
+        const float likely=bound(std::abs(net.gains[k]));
+        if(likely<.18f) continue;
+        const float coherence=bound((d*d+e*e)/(p*p));
+        if(coherence<.42f) continue;
+        const float weight=likely*likely*likely*likely*coherence*coherence/std::sqrt(p);
+        const int angle=int(std::lround(radiansToSector*std::atan2(e,d)));
+        auto& bin=direct_[(angle+sectors)%sectors];
+        bin.diagonal+=weight*d;
+        bin.cross+=weight*e;
+        bin.energy+=weight*p;
+    }
+    // A single, fully coherent source can move faster than the history.
+    // In that case do not pan anything into a silent (or inverted) side.
+    const float span=std::hypot(frame.diagonal,frame.cross);
+    if(frame.energy>1.e-12f && span>.99998f*frame.energy)
+        return {bound(.5f+.5f*frame.diagonal/span),.5f*frame.cross/span,1};
+    Vote target{};
+    float best=0,total=0;
+    for(int i=0;i<sectors;++i) {
+        const auto& a=direct_[(i+sectors-1)%sectors];
+        const auto& b=direct_[i];
+        const auto& c=direct_[(i+1)%sectors];
+        total+=b.energy;
+        const float score=(b.energy+.65f*(a.energy+c.energy))*(i==sectors/4?1.32f:1.f);
+        if(score>best) {
+            best=score;
+            target={a.diagonal+b.diagonal+c.diagonal,a.cross+b.cross+c.cross,a.energy+b.energy+c.energy};
+        }
+    }
+    const float spread=std::hypot(target.diagonal,target.cross);
+    if(spread<1.e-12f || total<1.e-12f) return {};
+    return {bound(.5f+.5f*target.diagonal/spread),.5f*target.cross/spread,
+            smoothStep((target.energy/total-.11f)/.4f)};
+}
 void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Bands& bands,
                        const Speech& net,const Pitch& pitch) noexcept {
     const float sensitivity=s.get(Isolation,Sensitivity)*.01f;
@@ -46,16 +99,21 @@ void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Band
     const float amount=s.mix(Isolation);
     const Envelope smooth(g.hopMs(),3.f,23.f);
     const bool stereo=g.channels==2;
+    const auto axis=stereo?direction(x,g,net):Projection{};
+    auto project=[&](Complex l,Complex r) {
+        return std::array<Complex,2>{l*axis.left+r*axis.cross,r*(1-axis.left)+l*axis.cross};
+    };
     for(int i=0;i<g.bins();++i) {
         const float freq=i*g.binHz();
         const float mask=bound(std::abs(net.gains[i]));
         const float harmonic=pitch.harmonic(freq,g.binHz());
         float focus=1.f;
         if(stereo) {
-            float mid=std::norm(x[0][i]+x[1][i]),side=std::norm(x[0][i]-x[1][i]);
-            focus=(mid+1e-12f)/(mid+side+1e-12f);
+            const auto v=project(x[0][i],x[1][i]);
+            const float p=std::norm(x[0][i])+std::norm(x[1][i]);
+            focus=mix(1.f,bound((std::norm(v[0])+std::norm(v[1]))/(p+1.e-18f)),axis.strength);
         }
-        // A speech prior is combined with centre likelihood and harmonic
+        // A speech prior is combined with spatial evidence and harmonic
         // support. A musical note can match both, so do not identify speakers.
         const float range=smoothStep((freq-42)/120)*(.52f+.48f*bound((10500-freq)/5500));
         float posterior=mask*(.83f+.17f*net.voice)+harmonic*(.14f+preserve*.42f);
@@ -69,13 +127,12 @@ void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Band
         if(!first_) w=smooth(prior_[i],w);
         prior_[i]=w;
         const float a=amount*bands.reduction[i];
-        const float midGain=mix(1,w,a);
-        if(!stereo) { x[0][i]*=midGain; continue; }
-        const float sideGain=mix(1,w*(.09f+.45f*preserve),a);
-        const auto mid=(x[0][i]+x[1][i])*(.5f*midGain);
-        const auto side=(x[0][i]-x[1][i])*(.5f*sideGain);
-        x[0][i]=mid+side;
-        x[1][i]=mid-side;
+        const float mainGain=mix(1,w,a);
+        if(!stereo) { x[0][i]*=mainGain; continue; }
+        const float otherGain=mainGain-a*w*(.985f-.525f*preserve)*axis.strength;
+        const auto v=project(x[0][i],x[1][i]);
+        for(int ch=0;ch<2;++ch)
+            x[ch][i]=x[ch][i]*otherGain+v[ch]*(mainGain-otherGain);
     }
     first_=false;
 }
