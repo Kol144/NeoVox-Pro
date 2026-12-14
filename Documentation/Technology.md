@@ -6,15 +6,15 @@ Investigación local el 13 de diciembre de 2026. Las referencias enlazan a los p
 
 | Alternativa | Fuente y licencia consultada | Decisión |
 |---|---|---|
-| Steinberg VST SDK 3.8.1 | [SDK](https://github.com/steinbergmedia/vst3sdk/tree/3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96), MIT | C++20 directo. Una clase combinada no distribuible comparte el canal de análisis y el editor local. El host puede automatizar y guardar el componente. |
+| Steinberg VST SDK 3.8.1 | [SDK](https://github.com/steinbergmedia/vst3sdk/tree/3cdf9ca5d1f5b1b21e0a86832aa4abe55607bd96), MIT | C++20 directo. Procesador y controlador comparten proceso y canal de análisis por medio de SingleComponentEffect. El flag de distribución entre procesos de VST3 permanece desactivado. El host puede automatizar y guardar el componente. |
 | JUCE | [JUCE](https://github.com/juce-framework/JUCE/tree/70ab2dbca5af5768dea1c1c2de71cff9f74e7c85), AGPLv3 o términos comerciales | Puede requerir licencia comercial según distribución. No se incorpora. |
-| iPlug2 | [iPlug2](https://github.com/iPlug2/iPlug2/tree/dd735688cfc1b839582db32f128de287b5d81815), tipo zlib, dependencias con condiciones propias | Viable. Vista Win32/GDI+ y API directa reducen los componentes que hay que auditar para un único formato. |
+| iPlug2 | [iPlug2](https://github.com/iPlug2/iPlug2/tree/dd735688cfc1b839582db32f128de287b5d81815), tipo zlib, dependencias con condiciones propias | Viable. Vista Win32 con rasterizado propio, texto GDI y API directa reducen los componentes que hay que auditar para un único formato. |
 | ONNX Runtime | [Microsoft](https://github.com/microsoft/onnxruntime/tree/b416cef17b4ee8f43ecc933c69fbd001a74a6ac1), MIT | ORT CPU 1.23.2 para contrastar modelos en desarrollo. Una ejecución directa de grafos de secuencia no garantiza estados persistentes ni ausencia de asignaciones. |
 | RTNeural | [RTNeural](https://github.com/jatinchowdhury18/RTNeural/tree/c74c295cf3701df121fe940e6d5071248fe2bb92), BSD-3-Clause | Apto para capas estáticas. Los agrupamientos, filtros complejos y convoluciones especiales de DFN3 motivan núcleos propios. |
 | libDF | [Rust](https://github.com/Rikorose/DeepFilterNet/tree/7b14b895fe7fc42cab72b4a4c1e49c982bd6404b/libDF), MIT o Apache-2.0 | Referencia para la normalización. La vía tract genera tensores y copias por trama. Se evita un segundo toolchain y FFI. |
 | WPE | [Referencia de Paderborn](https://github.com/fgnt/nara_wpe/tree/5fbfc3639274e5a70dffcf08e20615a38c372ebb), MIT | Predicción espectral retardada en línea en C++ propio. Evitar inversión matricial en cada bloque. |
 
-CMake, Ninja, GCC/MinGW y MSVC permiten compilar la misma base sin bajar dependencias. Se eligió C++20 por span, bit_cast y acceso directo a la ABI VST3. Los modelos no exigen GPU ni Python en el DAW.
+CMake y Ninja compilan la base con GCC y MinGW sin bajar dependencias. También se configuró la ruta de compilación con MSVC, pendiente de ejecutar en Windows. Se eligió C++20 por span, bit_cast y acceso directo a la ABI VST3. Los modelos no exigen GPU ni Python en el DAW.
 
 ## Comparativa reproducible de ruido
 
