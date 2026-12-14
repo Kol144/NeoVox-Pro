@@ -2,6 +2,7 @@
 // The single-component SDK header must precede any controller declaration.
 #include "public.sdk/source/vst/vstsinglecomponenteffect.h"
 #include "Plugin/Controller.h"
+#include "Plugin/ParameterExchange.h"
 #include "DSP/Engine.h"
 
 namespace nv {
@@ -10,7 +11,7 @@ namespace V=Steinberg::Vst;
 class Plugin final : public V::SingleComponentEffect, public Controller {
     using Base=V::SingleComponentEffect;
 public:
-    Plugin();
+    Plugin()=default;
     S::tresult PLUGIN_API initialize(S::FUnknown*) override;
     S::tresult PLUGIN_API setBusArrangements(V::SpeakerArrangement*,S::int32,V::SpeakerArrangement*,S::int32) override;
     S::tresult PLUGIN_API canProcessSampleSize(S::int32) override;
@@ -39,8 +40,7 @@ private:
     S::tresult prepare();
     void latencyChanged();
     Session session_; // Controller thread only.
-    std::array<std::atomic<float>,numParams> published_{};
-    std::atomic<uint32_t> generation_{};
+    ParameterExchange published_;
     Settings audio_;
     Engine engine_;
     int channels_=2;

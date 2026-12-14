@@ -30,14 +30,7 @@ S::tresult PLUGIN_API Plugin::process(V::ProcessData& data) {
     return S::kResultOk;
 }
 template<class T> void Plugin::processAudio(V::ProcessData& data) noexcept {
-    // At most one attempt. A simultaneous bank swap is picked up on the next block.
-    const auto generation=generation_.load(std::memory_order_acquire);
-    if(!(generation&1)) {
-        Settings tmp;
-        for(int p=0;p<numParams;++p) tmp.values[p]=published_[p].load(std::memory_order_relaxed);
-        if(generation_.load(std::memory_order_acquire)==generation) audio_=tmp;
-    }
-
+    published_.beginBlock(audio_);
     std::array<Cursor,numParams> events;
     int queues=0;
     if(auto* changes=data.inputParameterChanges) {
@@ -64,8 +57,7 @@ template<class T> void Plugin::processAudio(V::ProcessData& data) noexcept {
                 if(e.offset>=0 && std::isfinite(e.v)) {
                     const float value=specs()[e.p].plain(e.v);
                     audio_.values[e.p]=value;
-                    if(generation_.load(std::memory_order_acquire)==generation && !(generation&1))
-                        published_[e.p].store(value,std::memory_order_relaxed);
+                    published_.automate(e.p,value);
                 }
                 if(!e.next()) e.queue=nullptr;
             }

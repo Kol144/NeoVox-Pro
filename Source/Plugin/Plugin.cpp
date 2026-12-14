@@ -30,9 +30,6 @@ bool readExact(S::IBStream* stream, unsigned char* dst, int size) {
     return true;
 }
 }
-Plugin::Plugin() {
-    for(int i=0;i<numParams;++i) published_[i]=audio_[i];
-}
 S::tresult PLUGIN_API Plugin::initialize(S::FUnknown* context) {
     if(Base::initialize(context)!=S::kResultOk) return S::kResultFalse;
     addAudioInput(STR16("Input"),V::SpeakerArr::kStereo);
@@ -76,7 +73,7 @@ S::tresult PLUGIN_API Plugin::canProcessSampleSize(S::int32 type) {
 }
 S::tresult Plugin::prepare() {
     try {
-        engine_.prepare(processSetup.sampleRate,channels_,Quality(int(published_[Profile].load())));
+        engine_.prepare(processSetup.sampleRate,channels_,Quality(int(published_.read(Profile))));
         return S::kResultOk;
     } catch(...) { return S::kOutOfMemory; }
 }
@@ -95,10 +92,10 @@ S::tresult PLUGIN_API Plugin::setProcessing(S::TBool processing) {
 }
 S::uint32 PLUGIN_API Plugin::getLatencySamples() {
     if(active_) return engine_.latency();
-    return Geometry::make(processSetup.sampleRate,channels_,Quality(int(published_[Profile].load()))).latency();
+    return Geometry::make(processSetup.sampleRate,channels_,Quality(int(published_.read(Profile)))).latency();
 }
 S::uint32 PLUGIN_API Plugin::getTailSamples() {
-    const bool rings=published_[id(DeHum,Enabled)]>.5f && published_[id(DeHum,Bypass)]<.5f;
+    const bool rings=published_.read(id(DeHum,Enabled))>.5f && published_.read(id(DeHum,Bypass))<.5f;
     return getLatencySamples()+engine_.geometry().length+(rings?S::uint32(processSetup.sampleRate*6):0u);
 }
 S::tresult PLUGIN_API Plugin::getState(S::IBStream* stream) {
@@ -124,17 +121,17 @@ S::tresult PLUGIN_API Plugin::setState(S::IBStream* stream) {
 S::tresult PLUGIN_API Plugin::setParamNormalized(V::ParamID p,V::ParamValue v) {
     if(p>=numParams || !validId(int(p)) || !std::isfinite(v)) return S::kInvalidArgument;
     float plain=specs()[p].plain(v);
-    float previous=published_[p].exchange(plain);
+    float previous=published_.edit(p,plain);
     auto result=Base::setParamNormalized(p,specs()[p].normalize(plain));
     if(p==Profile && plain!=previous) latencyChanged();
     return result;
 }
 V::ParamValue PLUGIN_API Plugin::getParamNormalized(V::ParamID p) {
-    return p<numParams ? specs()[p].normalize(published_[p].load()) : 0.;
+    return p<numParams ? specs()[p].normalize(published_.read(p)) : 0.;
 }
 Session Plugin::snapshot() const noexcept {
     auto s=session_;
-    for(int i=0;i<numParams;++i) s.current().values[i]=published_[i].load(std::memory_order_relaxed);
+    for(int i=0;i<numParams;++i) s.current().values[i]=published_.read(i);
     return s;
 }
 void Plugin::latencyChanged() {
@@ -144,10 +141,7 @@ void Plugin::restore(const Session& next,bool notify) {
     const auto old=snapshot();
     const auto& cfg=next.current();
     session_=next;
-    generation_.fetch_add(1,std::memory_order_acq_rel);
-    for(int i=0;i<numParams;++i) if(validId(i) && cfg[i]!=old.current()[i])
-        published_[i].store(cfg[i],std::memory_order_relaxed);
-    generation_.fetch_add(1,std::memory_order_release);
+    published_.replace(cfg);
     if(notify) startGroupEdit();
     for(int p=0;p<numParams;++p) if(validId(p) && cfg[p]!=old.current()[p]) {
         const auto n=specs()[p].normalize(cfg[p]);
