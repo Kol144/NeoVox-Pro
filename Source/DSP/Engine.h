@@ -13,12 +13,15 @@ public:
     void prepare(double sampleRate,int channels,Quality quality);
     void reset() noexcept;
     int latency() const noexcept;
+    // Owned DSP storage, including the sample queue. Excludes allocator overhead,
+    // host/GUI objects, stack and the shared read-only model.
+    std::size_t storageBytes() const noexcept;
     const Geometry& geometry() const noexcept;
     // May alias input and output. A null channel input represents silence.
     // Always deliver exactly count samples without retaining host pointers.
     template<class T>
     void process(const T* const* src,T* const* dst,int count,const Settings& s,
-                 const T* reference=nullptr) noexcept;
+                 const T* reference=nullptr,bool measure=true) noexcept;
     Telemetry meters;
 private:
     struct State;

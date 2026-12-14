@@ -25,7 +25,7 @@ struct Engine::State {
     int fill=0;
     float wetMix=1, makeUp=1, gainSmooth=1, smoothCoeff=1;
     float inEnergy=0,outEnergy=0;
-    bool started=false;
+    bool started=false,sleeping=false;
 
     void advance(const Settings& s,Telemetry& t) noexcept {
         const int h=g.hop();
@@ -34,7 +34,22 @@ struct Engine::State {
             std::copy_n(past,h,dry[ch].data());
             std::copy_n(past,g.length,frame[ch].data());
         }
-        chain.render(frame,g,s,t,window,history);
+        // Let the wet ramp finish before parking the processing chain.
+        // Keep the delayed dry path and the overlap valid at every hop, so
+        // returning from bypass cannot reveal a hole or an old frame.
+        const bool asleep=(s[MasterBypass]>.5f || s[MasterMix]<=0) && wetMix<1.e-5f;
+        if(asleep) {
+            wetMix=0;
+            if(!sleeping) {
+                chain.reset();
+                for(auto& a:t.activity) a.store(0,std::memory_order_relaxed);
+                for(auto& a:t.reduction) a.store(0,std::memory_order_relaxed);
+                t.humHz=0;t.voice=0;
+            }
+            for(int ch=0;ch<g.channels;++ch)
+                for(int i=0;i<g.length;++i) frame[ch][i]*=window[i];
+        } else chain.render(frame,g,s,t,window,history);
+        sleeping=asleep;
         double ei=0,eo=0;
         for(int ch=0;ch<g.channels;++ch) {
             for(int i=0;i<h;++i) {
@@ -60,6 +75,9 @@ Engine::Engine():state_(std::make_unique<State>()) { prepare(44100,2,Quality::Ba
 Engine::~Engine()=default;
 bool Engine::validRate(double rate) noexcept { return std::isfinite(rate) && rate>=1000 && rate<=1500000; }
 int Engine::latency() const noexcept { return state_->g.latency(); }
+std::size_t Engine::storageBytes() const noexcept {
+    return sizeof(*this)+sizeof(State)+state_->chain.heapBytes();
+}
 const Geometry& Engine::geometry() const noexcept { return state_->g; }
 void Engine::prepare(double sr,int channels,Quality quality) {
     auto& p=*state_;
@@ -71,6 +89,7 @@ void Engine::prepare(double sr,int channels,Quality quality) {
     p.chain.prepare(p.g,meters);
     p.smoothCoeff=1-std::exp(-1.f/(.004f*p.g.rate));
     meters.latency=p.g.latency();
+    meters.engineBytes=uint32_t(storageBytes());
     meters.sampleRate=p.g.rate;
     meters.quality=int(quality);
     reset();
@@ -82,7 +101,9 @@ void Engine::reset() noexcept {
     p.fill=0;
     p.makeUp=p.wetMix=p.gainSmooth=1;
     p.inEnergy=p.outEnergy=0;
-    p.started=false;
+    p.started=p.sleeping=false;
+    meters.neuralFrames=0;
+    meters.block=0;meters.load=0;meters.blockMs=0;
     p.chain.reset();
     meters.inputPeak=meters.outputPeak=0;
     for(auto& a:meters.activity) a=0;
@@ -90,10 +111,11 @@ void Engine::reset() noexcept {
 }
 
 template<class T> void Engine::process(const T* const* src,T* const* dst,int count,
-                                      const Settings& s,const T* reference) noexcept {
+                                      const Settings& s,const T* reference,bool measure) noexcept {
     if(count<=0 || !dst) return;
     [[maybe_unused]] FpGuard guard;
-    const auto start=std::chrono::steady_clock::now();
+    using Clock=std::chrono::steady_clock;
+    const auto start=measure?Clock::now():Clock::time_point{};
     auto& p=*state_;
     const auto g=p.g;
     const bool bypass=s[MasterBypass]>.5f;
@@ -127,11 +149,8 @@ template<class T> void Engine::process(const T* const* src,T* const* dst,int cou
     meters.inputPeak=std::max(inputPeak,meters.inputPeak.load(std::memory_order_relaxed)*decay);
     meters.outputPeak=std::max(outputPeak,meters.outputPeak.load(std::memory_order_relaxed)*decay);
     meters.sidechain=reference!=nullptr;
-    meters.block=count;
-    float ms=std::chrono::duration<float,std::milli>(std::chrono::steady_clock::now()-start).count();
-    meters.blockMs=ms;
-    meters.load=follow(meters.load.load(std::memory_order_relaxed),ms*g.rate/(10.f*count),300,1000.f*count/g.rate);
+    if(measure) meters.measure(count,std::chrono::duration<float,std::milli>(Clock::now()-start).count());
 }
-template void Engine::process(const float* const*,float* const*,int,const Settings&,const float*) noexcept;
-template void Engine::process(const double* const*,double* const*,int,const Settings&,const double*) noexcept;
+template void Engine::process(const float* const*,float* const*,int,const Settings&,const float*,bool) noexcept;
+template void Engine::process(const double* const*,double* const*,int,const Settings&,const double*,bool) noexcept;
 } // namespace nv

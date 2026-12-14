@@ -37,6 +37,7 @@ const float* verifyWeights() noexcept {
     return ~crc==weights::crc ? ptr : nullptr;
 }
 }
+std::size_t modelBytes() noexcept { return weights::bytes; }
 const float* modelData() noexcept {
     static const float* const validated=verifyWeights();
     return validated;

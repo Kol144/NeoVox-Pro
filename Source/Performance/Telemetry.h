@@ -3,6 +3,7 @@
 #include <atomic>
 #include <array>
 #include <cstdint>
+#include <cmath>
 
 namespace nv {
 static_assert(std::atomic<float>::is_always_lock_free && std::atomic<uint32_t>::is_always_lock_free);
@@ -45,6 +46,17 @@ struct Telemetry {
     std::array<std::atomic<float>, 6> reduction{};
     std::atomic<float> humHz{},voice{};
     std::atomic<bool> sidechain{}, modelOk{true};
-    std::atomic<uint32_t> faults{};
+    std::atomic<uint32_t> faults{},neuralFrames{},engineBytes{};
+    // One measurement for the whole DAW block, even if automation divides
+    // it into many sub-blocks. The display is a utilization of time budget.
+    void measure(int samples,float ms) noexcept {
+        if(samples<=0) return;
+        float rate=sampleRate.load(std::memory_order_relaxed);
+        block.store(samples,std::memory_order_relaxed);
+        blockMs.store(ms,std::memory_order_relaxed);
+        const float fraction=ms*rate/(10.f*samples);
+        const auto old=load.load(std::memory_order_relaxed);
+        load.store(fraction+(old-fraction)*std::exp(-1000.f*samples/(rate*300.f)),std::memory_order_relaxed);
+    }
 };
 } // namespace nv

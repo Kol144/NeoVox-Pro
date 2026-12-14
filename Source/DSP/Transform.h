@@ -15,6 +15,10 @@ public:
     void forward(const float* in, Complex* out, const float* window=nullptr) noexcept;
     void inverse(const Complex* in, float* out) noexcept;
     static bool supported(int n) noexcept;
+    std::size_t heapBytes() const noexcept {
+        return sizeof(Complex)*(data_.capacity()+twiddle_.capacity())+sizeof(int)*permute_.capacity()
+             + sizeof(Stage)*stages_.capacity();
+    }
 private:
     struct Stage { int radix=0, size=0; std::array<Complex,49> roots{}; };
     int length_{};

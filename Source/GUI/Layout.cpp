@@ -1,4 +1,5 @@
 #include "GUI/Panel.h"
+#include "Neural/Model.h"
 
 namespace nv::ui {
 void Panel::render(Canvas& c) {
@@ -131,7 +132,10 @@ void Panel::footer(Canvas& c) {
     float rate=meters_.sampleRate.load(),latency=float(meters_.latency.load());
     const float load=meters_.load.load();
     cell(W-469,111,L"DSP  "+number(load,1)+L"%",number(meters_.blockMs.load(),3)+L" ms",t(words::cpuTip),load>=100?p.hot:p.text);
-    cell(W-356,94,t(words::hostRam),memoryMiB_>0?number(memoryMiB_)+L" MiB":L"—",t(words::hostRamTip));
+    auto detail=std::wstring(t(words::hostRamTip))+L" · "+t(words::engineRam)+L" "+
+                number(meters_.engineBytes.load()/1048576.f,2)+L" MiB · "+t(words::shared)+
+                L" "+number(float(modelBytes())/1048576.f,2)+L" MiB";
+    cell(W-356,94,t(words::hostRam),memoryMiB_>0?number(memoryMiB_)+L" MiB":L"—",detail.c_str());
     cell(W-256,92,hz(rate),std::to_wstring(meters_.block.load())+L" smp",t(words::rateTip));
     auto quality=words::wide(qualities[std::clamp(meters_.quality.load(),0,3)]);
     bool pending=meters_.quality.load()!=int(sound()[Profile]);

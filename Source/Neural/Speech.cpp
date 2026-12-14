@@ -1,5 +1,6 @@
 #include "Neural/Speech.h"
 #include <numeric>
+#include <span>
 
 namespace nv {
 namespace {
@@ -7,7 +8,8 @@ namespace {
 // is exactly 50 Hz/bin. Higher rates retain the additional host audio bins.
 constexpr std::array<int,32> widths{2,2,2,2,2,2,2,2,2,2,2,2,2,5,5,7,7,8,10,12,13,15,18,20,24,28,31,37,42,50,56,67};
 static_assert(std::accumulate(widths.begin(),widths.end(),0)==481);
-template<class Array> Complex at(const Array& a,float pos,int count) noexcept {
+Complex at(std::span<const Complex> a,float pos) noexcept {
+    const int count=int(a.size());
     const int index=int(pos);
     if(index>=count-1) return a[count-1];
     if(index<0) return {};
@@ -27,7 +29,7 @@ bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,flo
     const float bin=g.binHz();
     for(int i=0;i<=480;++i) {
         const float pos=i*50.f/bin;
-        newest[i]=pos>g.bins()-1 ? Complex{} : at(in,pos,g.bins())/float(g.length);
+        newest[i]=pos>g.bins()-1 ? Complex{} : at(std::span(in).first(g.bins()),pos)/float(g.length);
     }
     Dfn::ErbBands erb;
     Dfn::Features features;
@@ -69,7 +71,7 @@ bool DeepStream::infer(const Spectrum& in,const Geometry& g,Spectrum& result,flo
         if(amp>maxGain) v*=maxGain/amp;
         ratio[f]=v;
     }
-    for(int i=0;i<g.bins();++i) result[i]=at(ratio,i*bin/50.f,481);
+    for(int i=0;i<g.bins();++i) result[i]=at(ratio,i*bin/50.f);
     cursor_=(cursor_+1)%5;
     return true;
 }

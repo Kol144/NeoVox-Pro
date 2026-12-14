@@ -10,7 +10,7 @@ class Bands {
     int lastN_=0;
 public:
     Curve reduction{},listen{};
-    bool solo=false;
+    bool solo=false,active=false;
     void update(const Geometry& g,const Settings& s) noexcept;
     // Used for level metering, never applies a second EQ.
     void energy(const Spectra&, const Geometry&, std::array<float,6>&) const noexcept;

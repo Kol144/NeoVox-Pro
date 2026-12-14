@@ -58,6 +58,7 @@ void ChainProcessor::analyseSpeech(const Geometry& g,const Samples& w,const Hist
     }
     fft_.forward(src,guide_[0].data(),w.data());
     if(dual) fft_.forward(right,guide_[1].data(),w.data());
+    t.neuralFrames.fetch_add(dual?2:1,std::memory_order_relaxed);
     if(!speech_.process(guide_[0],dual?&guide_[1]:nullptr,g)) {
         t.faults.fetch_add(1,std::memory_order_relaxed);
         t.modelOk=false;
@@ -76,24 +77,24 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
         bands_.energy(spectrum_,g,original);
         spectral_=false;
     }
-    const bool needNet=s.mix(Denoise)>0 || s.mix(Isolation)>0;
+    const bool needNet=bands_.active && (s.mix(Denoise)>0 || s.mix(Isolation)>0);
     if(needNet) analyseSpeech(g,window,history,t);
     else { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
-    if(!s.mix(Denoise)) denoiser_.reset();
+    if(!bands_.active || !s.mix(Denoise)) denoiser_.reset();
     if(!s.mix(DeHum)) hum_.reset();
     if(!s.mix(DeClip)) clip_.reset();
-    if(!s.mix(DeReverb)) room_.reset();
-    if(!s.mix(Isolation)) isolation_.reset();
-    if(!s.mix(DeWind)) wind_.reset();
-    if(!s.mix(DeBreath)) breath_.reset();
-    if(!s.mix(DeBleed)) bleed_.reset();
-    if(s.mix(Isolation)>0 || s.mix(DeWind)>0 || s.mix(DeBreath)>0 || s.mix(DeBleed)>0)
+    if(!bands_.active || !s.mix(DeReverb)) room_.reset();
+    if(!bands_.active || !s.mix(Isolation)) isolation_.reset();
+    if(!bands_.active || !s.mix(DeWind)) wind_.reset();
+    if(!bands_.active || !s.mix(DeBreath)) breath_.reset();
+    if(!bands_.active || !s.mix(DeBleed)) bleed_.reset();
+    if(bands_.active && (s.mix(Isolation)>0 || s.mix(DeWind)>0 || s.mix(DeBreath)>0 || s.mix(DeBleed)>0))
         pitch_.detect(history[0].data(),g);
-    if(s.mix(DeBleed)>0)
+    if(bands_.active && s.mix(DeBleed)>0)
         fft_.forward(history[2].data(),guide_[0].data(),window.data());
     Settings full=s;
     for(auto m:s.order()) {
-        if(!s.mix(m)) {
+        if(!s.mix(m) || (m>=DeWind && !bands_.active)) {
             activity_[m]=0;
             t.activity[m].store(0,std::memory_order_relaxed);
             continue;

@@ -36,6 +36,7 @@ class ChainProcessor {
 public:
     void prepare(const Geometry& g,Telemetry& meters);
     void reset() noexcept;
+    std::size_t heapBytes() const noexcept { return fft_.heapBytes(); }
     // Returns a windowed frame, ready for synthesis.
     void render(Stereo& frame,const Geometry& g,const Settings& s,Telemetry& meters,
                 const Samples& window,const History& history) noexcept;

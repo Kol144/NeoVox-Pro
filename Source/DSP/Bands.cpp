@@ -22,11 +22,12 @@ void Bands::update(const Geometry& g,const Settings& s) noexcept {
         }
     }
     float d[7]{},l[7]{};
-    solo=false;
+    active=solo=false;
     for(int i=0;i<6;++i) {
         d[i]=s[BandEnabled+i]*s[BandDepth+i]*.01f;
         l[i]=s[BandSolo+i];
         solo |= l[i]>.5f;
+        active |= d[i]>0;
     }
     for(int i=0;i<g.bins();++i) {
         const auto w=weights_[i];

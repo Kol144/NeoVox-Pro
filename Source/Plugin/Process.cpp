@@ -1,6 +1,7 @@
 #include "Plugin/Plugin.h"
 #include "pluginterfaces/vst/ivstparameterchanges.h"
 #include <type_traits>
+#include <chrono>
 
 namespace nv {
 namespace {
@@ -20,9 +21,12 @@ template<class T> T** buffers(V::AudioBusBuffers& b) {
 }
 S::tresult PLUGIN_API Plugin::process(V::ProcessData& data) {
     if(data.numSamples<0 || data.numSamples>16777216) return S::kInvalidArgument;
+    using Clock=std::chrono::steady_clock;
+    auto begin=Clock::now();
     if(data.symbolicSampleSize==V::kSample32) processAudio<float>(data);
     else if(data.symbolicSampleSize==V::kSample64) processAudio<double>(data);
     else return S::kResultFalse;
+    engine_.meters.measure(data.numSamples,std::chrono::duration<float,std::milli>(Clock::now()-begin).count());
     return S::kResultOk;
 }
 template<class T> void Plugin::processAudio(V::ProcessData& data) noexcept {
@@ -82,7 +86,7 @@ template<class T> void Plugin::processAudio(V::ProcessData& data) noexcept {
         if(data.inputs && data.numInputs>1 && data.inputs[1].numChannels>0
            && !(data.inputs[1].silenceFlags&1) && buffers<T>(data.inputs[1]) && buffers<T>(data.inputs[1])[0])
             ref=buffers<T>(data.inputs[1])[0]+start;
-        engine_.process(in,out,stop-start,audio_,ref);
+        engine_.process(in,out,stop-start,audio_,ref,false);
         start=stop;
         if(start>=data.numSamples) break;
     }
