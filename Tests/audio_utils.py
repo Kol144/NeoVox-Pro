@@ -20,13 +20,15 @@ def key(name):
         return 40+MODULES.index(m)*16+CONTROLS.index(c)
     return GLOBAL.index(name)
 
-def render(program,x,sr=48000,block=256,ref=None,params=None):
+def render(program,x,sr=48000,block=256,ref=None,params=None,preset=None):
     n=len(x)
     ch=1 if x.ndim==1 else x.shape[1]
     tool=list(program) if isinstance(program,(list,tuple)) else [str(program)]
     aux=0 if ref is None else 1 if ref.ndim==1 else ref.shape[1]
     if aux>2: raise ValueError('At most two reference channels')
     command=tool+[str(sr),str(ch),str(block),str(aux)]
+    if preset is not None:
+        command.append('preset='+str(preset))
     for k,v in (params or {}).items():
         command.append(f'{key(k)}={v}')
     data=x if ref is None else np.column_stack((x,ref))

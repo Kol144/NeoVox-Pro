@@ -1,4 +1,5 @@
 #include "DSP/Engine.h"
+#include "Presets/Files.h"
 #ifdef NV_LOAD_PLUGIN
 #include "HostIO.h"
 #endif
@@ -24,7 +25,7 @@ int integer(std::string_view x) {
 int main(int argc,char** argv) try {
 #ifdef NV_LOAD_PLUGIN
     if(argc<6) {
-        std::fprintf(stderr,"neovox_vst_render MODULE RATE CHANNELS BLOCK REFERENCE [id=value] ...\n");
+        std::fprintf(stderr,"neovox_vst_render MODULE RATE CHANNELS BLOCK REFERENCE [preset=file.nvx] [id=value] ...\n");
         return 2;
     }
     test::Library library(argv[1]);
@@ -32,7 +33,7 @@ int main(int argc,char** argv) try {
     --argc;++argv;
 #endif
     if(argc<5) {
-        std::fprintf(stderr,"render RATE CHANNELS BLOCK REFERENCE [id=value] ... < input.f32 > aligned.f32\n");
+        std::fprintf(stderr,"render RATE CHANNELS BLOCK REFERENCE [preset=file.nvx] [id=value] ... < input.f32 > aligned.f32\n");
         return 2;
     }
 #ifdef _WIN32
@@ -45,6 +46,12 @@ int main(int argc,char** argv) try {
     Settings s;
     for(int i=5;i<argc;++i) {
         std::string arg(argv[i]);
+        if(i==5 && arg.starts_with("preset=")) {
+            Session preset;
+            if(!Files::read(arg.substr(7),preset)) throw std::invalid_argument("Invalid preset file");
+            s=preset.current();
+            continue;
+        }
         auto eq=arg.find('=');
         if(eq==std::string::npos) throw std::invalid_argument("Missing value");
         const int p=integer(arg.substr(0,eq));
