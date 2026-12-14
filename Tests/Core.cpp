@@ -58,6 +58,34 @@ static void checkTransform() {
     }
     std::puts("FFT phase, magnitude and inverse tested on 11 lengths.");
 }
+static void checkSizes() {
+    Transform fft;
+    std::mt19937 rng(80121);
+    double maxPhaseError=0, maxTimeError=0;
+    int count=0;
+    for(int n=2;n<=8192;n+=2) {
+        if(!Transform::supported(n)) continue;
+        ++count;
+        fft.prepare(n);
+        std::vector<float> x(n),out(n),window(n);
+        std::vector<Complex> spec(n/2+1);
+        for(int i=0;i<n;++i) {
+            x[i]=std::uniform_real_distribution<float>(-1,1)(rng);
+            window[i]=float(std::sin(std::numbers::pi*(i+.5)/n));
+        }
+        fft.forward(x.data(),spec.data(),window.data());
+        REQUIRE(spec[0].imag()==0 && spec.back().imag()==0);
+        const int k=int(rng()%(n/2+1));
+        std::complex<double> ref{};
+        for(int i=0;i<n;++i) ref+=double(x[i]*window[i])*std::polar(1.,-2*std::numbers::pi*k*i/n);
+        maxPhaseError=std::max(maxPhaseError,std::abs(ref-std::complex<double>(spec[k])));
+        fft.inverse(spec.data(),out.data());
+        for(int i=0;i<n;++i) maxTimeError=std::max(maxTimeError,std::abs(double(x[i]*window[i]-out[i])));
+    }
+    std::printf("All %d supported even lengths to 8192, max complex error %.8g, max inverse error %.8g.\n",
+                count,maxPhaseError,maxTimeError);
+    REQUIRE(maxPhaseError<.0002 && maxTimeError<2.e-6);
+}
 static void checkStreaming() {
     auto engine=std::make_unique<Engine>();
     std::mt19937 rng(115);
@@ -110,4 +138,4 @@ static void checkHum() {
         REQUIRE(std::abs(e->meters.humHz.load()-f)<.2f);
     }
 }
-int main() { checkState(); checkTransform(); checkStreaming(); checkHum(); }
+int main() { checkState(); checkTransform(); checkSizes(); checkStreaming(); checkHum(); }
