@@ -26,3 +26,4 @@
 * Generación y verificación de Contents/Resources/moduleinfo.json mediante moduleinfotool y CTest, incluido el control de UID y versión.
 * El espectro y la diferencia usan la media de potencias de los dos canales. AUTO ANALYZE incorpora cada lado y distingue un tono limpio de una meseta recortada.
 * En Ultra la ganancia enlazada usa la energía del fotograma al que se aplica cada estimación. Mejora el seguimiento de desplazamientos rápidos entre canales.
+* La biblioteca comprueba también alias de dispositivos de Windows y limita la creación a los 256 nombres que caben en el menú.

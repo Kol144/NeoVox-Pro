@@ -34,17 +34,27 @@ bool publish(const fs::path& from,const fs::path& to,bool replace) {
 }
 bool Files::validName(const Path& stem) {
     if(stem.empty() || stem.has_parent_path() || stem.has_root_path()) return false;
-    auto s=stem.u8string();
+    std::u8string s;
+    try { s=stem.u8string(); }
+    catch(const fs::filesystem_error&) { return false; }
     if(s.size()>120 || s.front()==u8'.' || s.front()==u8' ' || s.back()==u8'.' || s.back()==u8' ') return false;
     for(auto ch:s) if(ch<32 || std::u8string_view(u8"<>:\"/\\|?*").find(ch)!=std::u8string_view::npos) return false;
+    // Win32 also recognizes device aliases before a file extension,
+    // with padding spaces and with the superscript digits 1, 2 and 3.
     s=s.substr(0,s.find(u8'.'));
+    while(!s.empty() && s.back()==u8' ') s.pop_back();
     for(auto& c:s) if(c>=u8'a' && c<=u8'z') c-=32;
     if(s==u8"CON" || s==u8"PRN" || s==u8"AUX" || s==u8"NUL" || s==u8"CONIN$" || s==u8"CONOUT$") return false;
-    return !(s.size()==4 && (s.starts_with(u8"COM")||s.starts_with(u8"LPT")) && s[3]>=u8'0' && s[3]<=u8'9');
+    if(s.starts_with(u8"COM")||s.starts_with(u8"LPT")) {
+        const auto suffix=std::u8string_view(s).substr(3);
+        if((suffix.size()==1 && suffix[0]>=u8'0' && suffix[0]<=u8'9') ||
+           suffix==u8"¹" || suffix==u8"²" || suffix==u8"³") return false;
+    }
+    return true;
 }
 bool Files::read(const Path& path,Session& out,bool preset) {
     std::error_code ec;
-    if(!regular(path)) return false;
+    if(!validName(path.stem()) || !regular(path)) return false;
     auto size=fs::file_size(path,ec);
     if(ec || size>codec::limit || size<codec::headerSize) return false;
     std::ifstream input(path,std::ios::binary);
@@ -83,6 +93,8 @@ bool Files::write(const Path& path,const Session& s,bool replace,bool preset) {
 
 bool Files::save(const Path& name,const Settings& cfg) const {
     if(root_.empty() || !validName(name) || !makeFolder(root_/"Presets")) return false;
+    // An entry that cannot be reached from the menu must not be stored.
+    if(list().size()>=maxSlots) return false;
     Session s;
     s.current()=cfg;
     return write(file(name),s);
@@ -111,7 +123,7 @@ std::vector<Files::Path> Files::list() const {
     for(;!ec && it!=fs::directory_iterator{};it.increment(ec)) {
         const auto& p=it->path();
         if(p.extension()==".nvx" && validName(p.stem()) && regular(p)) paths.push_back(p.stem());
-        if(paths.size()>=256) break;
+        if(paths.size()>=maxSlots) break;
     }
     std::sort(paths.begin(),paths.end());
     return paths;

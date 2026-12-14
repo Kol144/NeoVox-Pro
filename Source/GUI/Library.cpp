@@ -136,7 +136,10 @@ void Panel::confirmName() {
         if(stem!=pendingName_ && !files_.rename(pendingName_,stem)) { notice(words::nameInUse);return; }
         if(pendingName_==userName_) userName_=stem;
     } else {
-        if(!files_.save(stem,pendingSound_)) { notice(words::failed);return; }
+        if(!files_.save(stem,pendingSound_)) {
+            notice(files_.list().size()>=Files::maxSlots?words::libraryFull:words::failed);
+            return;
+        }
         if(naming_==NameOp::Import) edits_.apply(pendingSound_);
         if(naming_!=NameOp::Duplicate) { userName_=stem;namedSound_=pendingSound_; }
     }

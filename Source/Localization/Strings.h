@@ -91,6 +91,7 @@ inline constexpr Phrase quality{L"Quality",L"Calidad"}, settings{L"Settings",L"A
     invalidFile{L"Invalid or unreadable preset.",L"Ajuste no válido o ilegible."},
     failed{L"Could not save. Check the name, permissions and available space.",L"No se pudo guardar. Comprueba el nombre, los permisos y el espacio disponible."},
     nameInUse{L"Choose another name. Avoid duplicates and special characters.",L"Elige otro nombre. Evita duplicados y caracteres especiales."},
+    libraryFull{L"256 presets saved. Export and delete one to free a slot.",L"Hay 256 ajustes. Exporta y borra uno para dejar espacio."},
     fileError{L"Cannot modify this preset.",L"No se puede modificar este ajuste."},
     copySuffix{L" copy",L" copia"}, saved{L"Preset saved",L"Ajuste guardado"}, failure{L"Editor error",L"Error del editor"};
 inline constexpr const wchar_t* themes[]={L"Neo Dark",L"Midnight",L"Violet",L"Graphite",L"Light"};

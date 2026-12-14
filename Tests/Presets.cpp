@@ -53,6 +53,12 @@ int main(int argc,char** argv) {
     auto tmp=fs::path(argv[1])/("preset-tests-"+std::to_string(std::random_device{}()));
     Files store(tmp);
     REQUIRE(!store.save("../test",b) && !store.save("CON",b) && !store.save("weird.",b));
+    for(const auto* name:{u8"CON .take",u8"nUl .x",u8"aux.v2",u8"Com¹",u8"lPt².Vocal",u8"COM³",
+                          u8"CONOUT$",u8"x:y",u8"   ",u8"..",u8"LPT7 .alias"})
+        REQUIRE(!Files::validName(fs::path(name)));
+    const fs::path unicode(u8"Canción n.º 3 — voz");
+    REQUIRE(Files::validName(unicode) && Files::validName("complete.1"));
+    REQUIRE(store.save(unicode,b) && store.erase(unicode));
     REQUIRE(store.save("A",b) && !store.save("A",b));
     REQUIRE(store.rename("A","B") && !store.rename("A","C"));
     Settings other;
@@ -62,6 +68,17 @@ int main(int argc,char** argv) {
     REQUIRE(!store.rename("B","copy"));
     REQUIRE(store.erase("B") && store.erase("copy"));
     REQUIRE(store.list().empty());
+    // Simulate a full library without performing 256 directory scans.
+    auto numbered=[](size_t i) {return "entry-"+std::to_string(i);};
+    for(size_t i=0;i<Files::maxSlots;++i) {
+        const auto filename=tmp/"Presets"/(numbered(i)+".nvx");
+        REQUIRE(Files::write(filename,e->s));
+    }
+    REQUIRE(store.list().size()==Files::maxSlots);
+    REQUIRE(!store.save("unreachable",b) && !store.load("unreachable",other));
+    REQUIRE(store.erase(numbered(0)) && store.save("replacement",b));
+    REQUIRE(store.erase("replacement"));
+    for(size_t i=1;i<Files::maxSlots;++i) REQUIRE(store.erase(numbered(i)));
     auto path=tmp/"export.nvx";
     REQUIRE(Files::write(path,e->s));
     Session imported;

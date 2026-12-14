@@ -7,6 +7,7 @@ namespace nv {
 class Files {
 public:
     using Path=std::filesystem::path;
+    static constexpr std::size_t maxSlots=256;
     explicit Files(Path root):root_(std::move(root)) {}
     static bool validName(const Path& stem);
     static bool read(const Path& file,Session&,bool preset=true);

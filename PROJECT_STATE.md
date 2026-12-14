@@ -31,3 +31,4 @@ Fase 12, base 776dcfd. Cadena redistribuida con latencia fija durante cada activ
 Fase 12, base 7774a12. Metadatos de versión y clase verificados en ambos módulos con ctest -R 'module_check|vst3_validator'. Siguiente, prueba de contrafase.
 Fase 12, base 8142956. La versión con análisis estéreo superó 17/17 grupos en Linux y 18/18 en Windows bajo Wine. Continuar con el cálculo de ganancia Ultra y el empaquetado. Revisar la entrega sin dar por comprobado Windows nativo.
 Fase 12, base dedd238. Ultra estéreo ajustado, 17/17 Linux y 18/18 Windows en Wine. Prueba acústica adicional de 18 escenas estéreo superada. Siguiente paso, comprobaciones de archivos y generación de paquetes.
+Fase 12, base 6fc77f4. Biblioteca de 256 presets personalizada, hueco reutilizable y validación de nombres probados. CTest 17/17 Linux y 18/18 Windows. Siguiente paso, empaquetado y mediciones de distribución.
