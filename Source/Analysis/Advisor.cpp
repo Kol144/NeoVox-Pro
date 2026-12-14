@@ -79,12 +79,16 @@ Report assess(std::span<const float> x,double rate,const BandEdges& edges) {
     r.enough=true;
     inspectMains(r,x,rate,ms);
     float slope=.002f;
-    bool plateau=false;
-    for(size_t i=1;i+2<x.size();++i) {
+    // Require a genuine digital rail and a distinct approach. Smooth
+    // low-frequency crests may differ by only a few 16-bit steps.
+    const float tolerance=peak*1.e-6f;
+    const float approach=std::max(2.f/32768.f,peak*.00035f);
+    for(size_t i=2;i+2<x.size();++i) {
         float jump=x[i]-x[i-1];
-        bool flat=std::abs(x[i])>.96f*peak && std::abs(x[i]-x[i+1])<2e-5f && std::abs(x[i]-x[i+2])<2e-5f;
-        if(flat && !plateau) ++r.clips;
-        plateau=flat;
+        if(std::abs(x[i])>.96f*peak && std::abs(jump)>tolerance &&
+           std::abs(x[i]-x[i-2])>approach &&
+           std::abs(x[i]-x[i+1])<=tolerance && std::abs(x[i]-x[i+2])<=tolerance)
+            ++r.clips;
         if(i>size_t(rate*.01) && std::abs(jump)>std::max(.03f,14.f*slope) && jump*(x[i+1]-x[i])<0 &&
            std::abs(x[i+1]-x[i-1])<.32f*std::abs(jump)) ++r.clicks;
         slope+=.006f*(std::abs(jump)-slope);
@@ -161,5 +165,33 @@ Report assess(std::span<const float> x,double rate,const BandEdges& edges) {
     r.confidence=bound(.23f+.35f*r.voice+.25f*std::max(r.humStrength,r.wind)+.14f*bound(flat*2)
                        +.12f*bound(snr/22)-.2f*bound(r.changeDb/18));
     return r;
+}
+Report assessStereo(std::span<const float> left,std::span<const float> right,
+                    double rate,const BandEdges& edges) {
+    if(left.size()!=right.size()) return {};
+    Report a=assess(left,rate,edges);
+    if(std::equal(left.begin(),left.end(),right.begin())) return a;
+    const Report b=assess(right,rate,edges);
+    if(!a.enough && !b.enough) return a;
+    // Use the stronger evidence of each defect, not the sum of event
+    // counts. A click on a centered track appears on both channels.
+    auto meanLevel=[](float x,float y) {
+        return std::max(-120.f,db(std::hypot(gain(x),gain(y))*.70710678f));
+    };
+    a.noiseDb=meanLevel(a.noiseDb,b.noiseDb);
+    for(size_t i=0;i<a.noiseBands.size();++i)
+        a.noiseBands[i]=meanLevel(a.noiseBands[i],b.noiseBands[i]);
+    const bool ambiguous=a.humStrength>.34f && b.humStrength>.34f && std::abs(a.humHz-b.humHz)>1;
+    if(b.humStrength>a.humStrength) { a.humHz=b.humHz; a.humStrength=b.humStrength; }
+    a.clips=std::max(a.clips,b.clips);
+    a.clicks=std::max(a.clicks,b.clicks);
+    a.voice=std::max(a.voice,b.voice);
+    a.wind=std::max(a.wind,b.wind);
+    a.reverb=std::max(a.reverb,b.reverb);
+    a.changeDb=std::max(a.changeDb,b.changeDb);
+    a.confidence=std::max(a.confidence,b.confidence)*(ambiguous?.5f:1.f);
+    for(size_t i=0;i<moduleCount;++i) a.suggested[i]=std::max(a.suggested[i],b.suggested[i]);
+    a.enough=true;
+    return a;
 }
 } // namespace nv

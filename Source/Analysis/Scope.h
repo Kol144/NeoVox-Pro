@@ -38,9 +38,9 @@ private:
     int next_=0,valid_=0,counter_=0,head_=0,columns_=0;
     bool interrupted_=false;
     std::array<LevelCurve,3> level_;
-    std::array<std::vector<float>,2> ring_;
+    std::array<std::vector<float>,4> ring_;
     std::vector<float> work_,window_;
-    std::array<std::vector<Complex>,3> spec_;
+    std::array<std::vector<Complex>,4> spec_;
     std::array<int,points+1> bins_{};
     LevelCurve fraction_{};
     std::vector<Column> columnsData_;
@@ -48,7 +48,7 @@ private:
     Capture captureState_=Capture::Idle;
     BandEdges captureEdges_{};
     size_t goal_=0;
-    std::vector<float> capture_;
+    std::vector<float> capture_,captureRight_;
     Report advice_;
 };
 } // namespace nv

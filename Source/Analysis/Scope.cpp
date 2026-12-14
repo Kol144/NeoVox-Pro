@@ -47,17 +47,26 @@ const Scope::Column& Scope::column(int age) const noexcept {
 }
 void Scope::transform() {
     const int n=fft_.size();
-    for(int channel=0;channel<2;++channel) {
+    const bool mono=ring_[0]==ring_[2] && ring_[1]==ring_[3];
+    for(int channel=0;channel<(mono?2:4);++channel) {
         const auto& ring=ring_[channel];
         std::copy(ring.begin()+next_,ring.end(),work_.begin());
         std::copy(ring.begin(),ring.begin()+next_,work_.begin()+(n-next_));
         fft_.forward(work_.data(),spec_[channel].data(),window_.data());
     }
-    for(int i=0;i<fft_.bins();++i) spec_[2][i]=spec_[0][i]-spec_[1][i];
+    // Mean channel power keeps a duplicated mono signal at the same dBFS.
+    // Difference is the spectrum of (input-output), including its phase.
+    auto magnitudeSquared=[&](int curve,int i) {
+        if(curve==2) {
+            const float left=std::norm(spec_[0][i]-spec_[1][i]);
+            return mono?left:.5f*(left+std::norm(spec_[2][i]-spec_[3][i]));
+        }
+        const float left=std::norm(spec_[curve][i]);
+        return mono?left:.5f*(left+std::norm(spec_[curve+2][i]));
+    };
     constexpr float inertia[]={0,.45f,.73f,.9f};
     Column& column=columnsData_[head_];
     for(int channel=0;channel<3;++channel) {
-        const auto& v=spec_[channel];
         std::array<float,points> now;
         for(int p=0;p<points;++p) {
             float power=0;
@@ -65,8 +74,8 @@ void Scope::transform() {
             // FFT bins. Else interpolate power between the two adjacent bins.
             const int start=bins_[p],end=bins_[p+1];
             if(start==end)
-                power=mix(std::norm(v[start-1]),std::norm(v[start]),fraction_[p]);
-            else for(int j=start;j<end;++j) power=std::max(power,std::norm(v[j]));
+                power=mix(magnitudeSquared(channel,start-1),magnitudeSquared(channel,start),fraction_[p]);
+            else for(int j=start;j<end;++j) power=std::max(power,magnitudeSquared(channel,j));
             const float current=std::max(-120.f,10*std::log10(power+1.e-16f));
             now[p]=current;
             auto& prev=level_[channel][p];
@@ -86,16 +95,20 @@ void Scope::transform() {
 void Scope::append(StereoPoint p,bool paused) {
     if(captureState_==Capture::Recording) {
         capture_.push_back(p.input);
+        captureRight_.push_back(p.rightInput);
         if(capture_.size()==goal_) {
-            advice_=assess(capture_,rate_,captureEdges_);
+            advice_=assessStereo(capture_,captureRight_,rate_,captureEdges_);
             if(interrupted_) advice_.confidence*=.5f;
             captureState_=Capture::Ready;
             capture_.clear();
+            captureRight_.clear();
         }
     }
-    if(paused) return;
+    if(paused) { valid_=counter_=0; return; }
     ring_[0][next_]=p.input;
     ring_[1][next_]=p.output;
+    ring_[2][next_]=p.rightInput;
+    ring_[3][next_]=p.rightOutput;
     next_=(next_+1)%fft_.size();
     valid_=std::min(valid_+1,fft_.size());
     if(++counter_>=int(std::lround(rate_/columnsPerSecond))) {
@@ -104,20 +117,26 @@ void Scope::append(StereoPoint p,bool paused) {
     }
 }
 void Scope::drain(Monitor& monitor,bool paused) {
-    if(monitor.drops.exchange(0)>0 && captureState_==Capture::Recording) interrupted_=true;
+    const bool lost=monitor.drops.exchange(0)>0;
+    if(lost && captureState_==Capture::Recording) interrupted_=true;
     auto count=monitor.available();
     while(count--) append(monitor.pop(),paused);
+    // Do not transform a frame straddling a discontinuity in the UI queue.
+    if(lost) valid_=counter_=0;
 }
 void Scope::beginCapture(const BandEdges& edges) {
     goal_=size_t(rate_*4);
     capture_.clear();
     capture_.reserve(goal_);
+    captureRight_.clear();
+    captureRight_.reserve(goal_);
     captureEdges_=edges;
     captureState_=Capture::Recording;
     interrupted_=false;
 }
 void Scope::cancelCapture() noexcept {
     capture_.clear();
+    captureRight_.clear();
     captureState_=Capture::Idle;
     interrupted_=false;
 }

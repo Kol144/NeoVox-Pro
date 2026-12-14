@@ -14,4 +14,6 @@ struct Report {
 };
 // Editor-side only. Does not write any settings or retain samples.
 Report assess(std::span<const float> mono,double rate,const BandEdges& edges);
+Report assessStereo(std::span<const float> left,std::span<const float> right,
+                    double rate,const BandEdges& edges);
 } // namespace nv

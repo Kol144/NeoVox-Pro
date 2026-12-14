@@ -4,17 +4,24 @@
 #include <array>
 #include <cstdint>
 #include <cmath>
+#include <memory>
 
 namespace nv {
 static_assert(std::atomic<float>::is_always_lock_free && std::atomic<uint32_t>::is_always_lock_free);
-struct StereoPoint { float input, output; };
+// The dry and wet signals share the same sample index. A two-value
+// initializer denotes a mono source. Preserve actual channels through to
+// the consumer so that an inverted channel cannot erase the spectrum.
+struct StereoPoint { float input=0,output=0,rightInput=input,rightOutput=output; };
 // Exactly one producer (audio) and one consumer (editor). Data is never
 // overwritten while the editor reads it. Dropping graphics cannot stall sound.
 class Monitor {
     static constexpr uint32_t mask = (1u<<16)-1;
-    std::array<StereoPoint,mask+1> data_{};
+    using Storage=std::array<StereoPoint,mask+1>;
+    // Never place a megabyte on a host thread's stack.
+    std::unique_ptr<Storage> data_=std::make_unique<Storage>();
     alignas(64) std::atomic<uint32_t> write_{},read_{};
 public:
+    static constexpr std::size_t heapBytes=sizeof(Storage);
     std::atomic<bool> enabled{};
     std::atomic<uint32_t> drops{};
     void push(StereoPoint p) noexcept {
@@ -23,7 +30,7 @@ public:
             drops.fetch_add(1,std::memory_order_relaxed);
             return;
         }
-        data_[w]=p;
+        (*data_)[w]=p;
         write_.store((w+1)&mask,std::memory_order_release);
     }
     uint32_t available() const noexcept {
@@ -31,7 +38,7 @@ public:
     }
     StereoPoint pop() noexcept {
         const auto r=read_.load(std::memory_order_relaxed);
-        StereoPoint p=data_[r];
+        StereoPoint p=(*data_)[r];
         read_.store((r+1)&mask,std::memory_order_release);
         return p;
     }

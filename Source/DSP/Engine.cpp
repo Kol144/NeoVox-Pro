@@ -117,7 +117,7 @@ Engine::~Engine()=default;
 bool Engine::validRate(double rate) noexcept { return std::isfinite(rate) && rate>=1000 && rate<=1500000; }
 int Engine::latency() const noexcept { return state_->g.latency(); }
 std::size_t Engine::storageBytes() const noexcept {
-    return sizeof(*this)+sizeof(State)+state_->chain.heapBytes();
+    return sizeof(*this)+sizeof(State)+state_->chain.heapBytes()+Monitor::heapBytes;
 }
 const Geometry& Engine::geometry() const noexcept { return state_->g; }
 void Engine::prepare(double sr,int channels,Quality quality) {
@@ -181,15 +181,18 @@ template<class T> void Engine::process(const T* const* src,T* const* dst,int cou
         p.history[3][index]=secondReference?sanitize(float(secondReference[i])):0;
         p.wetMix+=p.smoothCoeff*(wet-p.wetMix);
         p.gainSmooth+=p.smoothCoeff*(trim-p.gainSmooth);
-        float visualIn=0,visualOut=0;
+        float rendered[2]{};
         for(int c=0;c<g.channels;++c) {
             const float dry=p.dry[c][p.fill];
             const float y=sanitize(mix(dry,p.wet[c][p.fill]*p.makeUp,p.wetMix)*p.gainSmooth);
             if(dst[c]) dst[c][i]=T(y);
             outputPeak=std::max(outputPeak,std::abs(y));
-            visualIn+=dry; visualOut+=y;
+            rendered[c]=y;
         }
-        if(display) meters.monitor.push({visualIn/g.channels,visualOut/g.channels});
+        if(display) {
+            const int last=g.channels-1;
+            meters.monitor.push({p.dry[0][p.fill],rendered[0],p.dry[last][p.fill],rendered[last]});
+        }
         if(++p.fill==p.nextPhase) p.step(s,meters);
         if(p.fill==g.hop()) p.advance(s,meters);
     }
