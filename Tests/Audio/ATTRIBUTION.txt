@@ -13,3 +13,23 @@ CC-BY https://creativecommons.org/licenses/by/3.0/
 Hungarian Dance number 5 by Johannes Brahms / US Army Strings is in the Public Domain. 
 From Musopen: https://musopen.org/music/43805-hungarian-dance-no-5-in-f-sharp-minor-woo-1-string-orchestra-arr/
 Public Domain https://creativecommons.org/publicdomain/mark/1.0/
+vocadito_1.wav, solo voice in Tagalog, traditional song "Ako ay may lobo", singer S1.
+Rachel M. Bittner, Katherine Pasalo, Juan José Bosch, Gabriel Meseguer-Brocal
+and David Rubinstein (2021). vocadito, A dataset of solo vocals with f0,
+note, and lyric annotations. https://zenodo.org/record/5578807
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Unmodified audio via mirdata 3bc47877df5dd749c99231cd0ce7073d08b81fe2
+https://github.com/mir-dataset-loaders/mirdata/tree/3bc47877df5dd749c99231cd0ce7073d08b81fe2/tests/resources/mir_datasets/vocadito
+https://github.com/mir-dataset-loaders/mirdata/blob/3bc47877df5dd749c99231cd0ce7073d08b81fe2/mirdata/datasets/vocadito.py
+SHA-256 b509768315efad8120183b48e01d6090f1649d5bcc691241940dc7a100274ab8
+
+VOiCES-rm1.wav, Lab41 / SRI International. VOiCES dataset, room 1.
+https://iqtlabs.github.io/voices/  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Lab41-SRI-VOiCES-rm1-impulse-mc01-stu-clo.wav adapted by torchaudio for its tutorial.
+The 8 kHz, 290 ms file is copied from rir.wav at the revision below.
+https://github.com/pytorch/audio/tree/7840e7deba8b3f0e04d6d402cff41e4c7dc3279c/examples/libtorchaudio/data
+SHA-256 005ae0ed63c64887c7d3c7e3c774be89ce942c6e8aaf5f0b7a8871b47310a179
+
+In the comparison WAVs, extracts are cropped, resampled, gain-adjusted,
+convolved, mixed with test signals, processed or subtracted as indicated
+in the accompanying manifest. No endorsement by the creators is implied.
