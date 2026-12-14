@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.25)
 project(NeoVoxPro VERSION 0.9.0 LANGUAGES C CXX)
 
+if(WIN32)
+    enable_language(RC)
+    if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+        message(FATAL_ERROR "NeoVox Pro requires a 64-bit Windows toolchain")
+    endif()
+endif()
+
 option(NEOVOX_VST3 "Build host adapter, plugin and official validator" ON)
 option(NEOVOX_BENCHMARK "Build the standalone offline timing tool" ON)
 option(NEOVOX_SANITIZE "Compile native tests with ASan and UBSan" OFF)
@@ -15,6 +22,10 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 if(MSVC)
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/permissive-;/Zc:__cplusplus>")
 elseif(MINGW)
+    # Debian's MinGW POSIX compiler need not have an unsuffixed gcc alias.
+    if(CMAKE_CROSSCOMPILING AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
+        string(APPEND CMAKE_RC_FLAGS " --preprocessor=\"${CMAKE_C_COMPILER}\" --preprocessor-arg=-E --preprocessor-arg=-xc --preprocessor-arg=-DRC_INVOKED")
+    endif()
     add_link_options(-static -Wl,--no-insert-timestamp)
 endif()
 if(NEOVOX_SANITIZE)
@@ -75,7 +86,8 @@ if(NEOVOX_VST3)
     target_include_directories(NeoVoxPro PRIVATE "${sdk_root}")
     target_link_libraries(NeoVoxPro PRIVATE neovox sdk)
     if(WIN32)
-        target_sources(NeoVoxPro PRIVATE Source/GUI/WinView.cpp Source/GUI/Panel.cpp
+        configure_file(Packaging/Version.rc.in "${CMAKE_CURRENT_BINARY_DIR}/Version.rc" @ONLY)
+        target_sources(NeoVoxPro PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/Version.rc" Source/GUI/WinView.cpp Source/GUI/Panel.cpp
             Source/GUI/Design.cpp Source/GUI/Canvas.cpp Source/GUI/Text.cpp
             Source/GUI/Interaction.cpp Source/GUI/Controls.cpp
             Source/GUI/Layout.cpp Source/GUI/Plots.cpp Source/GUI/Review.cpp
@@ -87,6 +99,9 @@ if(NEOVOX_VST3)
         CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES
         LIBRARY_OUTPUT_DIRECTORY "${nv_bundle}/Contents/${nv_arch}/$<0:>"
         RUNTIME_OUTPUT_DIRECTORY "${nv_bundle}/Contents/${nv_arch}/$<0:>")
+    if(WIN32)
+        add_subdirectory(Packaging EXCLUDE_FROM_ALL)
+    endif()
     if(MINGW)
         target_link_options(NeoVoxPro PRIVATE -Wl,--exclude-all-symbols -s)
     endif()

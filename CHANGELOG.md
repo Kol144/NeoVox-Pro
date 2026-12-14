@@ -27,3 +27,4 @@
 * El espectro y la diferencia usan la media de potencias de los dos canales. AUTO ANALYZE incorpora cada lado y distingue un tono limpio de una meseta recortada.
 * En Ultra la ganancia enlazada usa la energía del fotograma al que se aplica cada estimación. Mejora el seguimiento de desplazamientos rápidos entre canales.
 * La biblioteca comprueba también alias de dispositivos de Windows y limita la creación a los 256 nombres que caben en el menú.
+* Se añaden los datos de versión del PE y un instalador Windows x64 opcional en español o inglés. Verifica los tres recursos contra SHA-256, comprueba los datos escritos y publica una carpeta nueva sin sobrescribir instalaciones.
