@@ -25,7 +25,10 @@ class Speech {
     DeepStream mid_,second_;
     FastMask fast_;
     Spectrum alternate_{};
-    int context_=0;
+    // DFN3 predicts the signal two hops before its newest observation.
+    // Energy weights for the linked stereo mask must follow the same clock.
+    std::array<Curve,2> rightShare_{};
+    int shareSlot_=0,context_=0;
 public:
     Spectrum gains{};
     float voice=0;

@@ -81,7 +81,7 @@ void Speech::prepare(const Geometry& g) noexcept {
     reset();
 }
 void Speech::reset() noexcept {
-    context_=0;
+    context_=shareSlot_=0;
     voice=0;
     fast_.reset();
     mid_.reset();
@@ -115,11 +115,15 @@ bool Speech::step(int phase,const Spectra& guide,const Geometry& g) noexcept {
     float snr=mid_.output_.localSnr;
     if(ch) {
         snr=std::max(snr,second_.output_.localSnr);
+        auto& delayed=rightShare_[shareSlot_];
         for(int i=0;i<g.bins();++i) {
-            float left=std::norm(guide[0][i]),right=std::norm(guide[1][i]);
-            float w=(right+1.e-8f)/(left+right+2.e-8f);
-            gains[i]+=(alternate_[i]-gains[i])*w;
+            const float left=std::norm(guide[0][i]),right=std::norm(guide[1][i]);
+            const float w=delayed[i];
+            delayed[i]=left+right>1.e-18f?right/(left+right):.5f;
+            // Each slot is populated before ready() is true.
+            gains[i]=gains[i]*(1-w)+alternate_[i]*w;
         }
+        shareSlot_^=1;
     }
     voice=smoothStep((snr+10)/23);
     return true;
