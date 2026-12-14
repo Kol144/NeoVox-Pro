@@ -23,7 +23,8 @@ def key(name):
 def render(program,x,sr=48000,block=256,ref=None,params=None):
     n=len(x)
     ch=1 if x.ndim==1 else x.shape[1]
-    command=[str(program),str(sr),str(ch),str(block),str(int(ref is not None))]
+    tool=list(program) if isinstance(program,(list,tuple)) else [str(program)]
+    command=tool+[str(sr),str(ch),str(block),str(int(ref is not None))]
     for k,v in (params or {}).items():
         command.append(f'{key(k)}={v}')
     data=x if ref is None else np.column_stack((x,ref))

@@ -53,7 +53,9 @@ void Dfn::gru(const float* x,int index,size_t w,size_t r,size_t b) noexcept {
 
 // Depthwise frequency convolution and pointwise projection. A negative step
 // denotes the twofold upsampling transposed convolution of the ERB decoder.
-void Dfn::conv(const float* x,float* y,int bins,int step,size_t filter,size_t kernel,size_t bias) noexcept {
+template<int step>
+void Dfn::conv(const float* x,float* y,int bins,size_t filter,size_t kernel,size_t bias) noexcept {
+    static_assert(step==1 || step==2 || step==-2);
     const int n=step<0?bins*2:bins/step;
     for(int f=0;f<n;++f) {
         alignas(32) float sums[64]{};
@@ -84,9 +86,9 @@ void Dfn::encode() noexcept {
         }
         for(int j=0;j<64;++j) v[j]=relu(v[j]);
     }
-    conv(e0_.data(),e1_.data(),32,2,encConv1,encConv2,encConv2Bias);
-    conv(e1_.data(),e2_.data(),16,2,encConv3,encConv4,encConv4Bias);
-    conv(e2_.data(),e3_.data(),8,1,encConv5,encConv6,encConv6Bias);
+    conv<2>(e0_.data(),e1_.data(),32,encConv1,encConv2,encConv2Bias);
+    conv<2>(e1_.data(),e2_.data(),16,encConv3,encConv4,encConv4Bias);
+    conv<1>(e2_.data(),e3_.data(),8,encConv5,encConv6,encConv6Bias);
     auto& latest=c0_[frame_];
     for(int f=0;f<96;++f) {
         alignas(32) float accum[64]{};
@@ -104,7 +106,7 @@ void Dfn::encode() noexcept {
         gemv_(accum,w_+encConv8,v,64,64);
         for(int j=0;j<64;++j) v[j]=relu(v[j]);
     }
-    conv(latest.data(),c1_.data(),96,2,encConv9,encConv10,encConv10Bias);
+    conv<2>(latest.data(),c1_.data(),96,encConv9,encConv10,encConv10Bias);
     Embedding merged;
     grouped(c1_.data(),merged.data(),32,96,16,encLinear0);
     for(int i=0;i<512;++i) merged[i]+=e3_[i];
@@ -121,11 +123,11 @@ void Dfn::decodeErb(ErbBands& mask) noexcept {
     auto* a=workA_.data(); auto* b=workB_.data();
     grouped(states_[2].data(),a,16,16,32,erbLinear1);
     addSkip(a,e3_.data(),8,w_+erbConv0,w_+erbConv0Bias);
-    conv(a,b,8,1,erbConv1,erbConv2,erbConv2Bias);
+    conv<1>(a,b,8,erbConv1,erbConv2,erbConv2Bias);
     addSkip(b,e2_.data(),8,w_+erbConv3,w_+erbConv3Bias);
-    conv(b,a,8,-2,erbConv4,erbConv5,erbConv5Bias);
+    conv<-2>(b,a,8,erbConv4,erbConv5,erbConv5Bias);
     addSkip(a,e1_.data(),16,w_+erbConv6,w_+erbConv6Bias);
-    conv(a,b,16,-2,erbConv7,erbConv8,erbConv8Bias);
+    conv<-2>(a,b,16,erbConv7,erbConv8,erbConv8Bias);
     addSkip(b,e0_.data(),32,w_+erbConv9,w_+erbConv9Bias);
     for(int f=0;f<32;++f) {
         float v=w_[erbConv10Bias];

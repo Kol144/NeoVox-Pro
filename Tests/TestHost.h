@@ -13,6 +13,7 @@
 #include <cstring>
 #include <filesystem>
 #include <vector>
+#include <utility>
 #if defined(_WIN32)
 #include <windows.h>
 #else
@@ -85,13 +86,14 @@ public:
         check(std::strcmp(info_.name,"NeoVox Pro")==0,"product name");
     }
     Library(const Library&)=delete;
+    Library& operator=(const Library&)=delete;
     ~Library() {
         factory_->release();
         check(end_(),"module unload");
 #ifdef _WIN32
-        check(FreeLibrary(handle_)!=0,"FreeLibrary");
+        check(FreeLibrary(std::exchange(handle_,nullptr))!=0,"FreeLibrary");
 #else
-        check(dlclose(handle_)==0,"dlclose");
+        check(dlclose(std::exchange(handle_,nullptr))==0,"dlclose");
 #endif
     }
     V::IComponent* create() {
@@ -113,6 +115,7 @@ struct Host {
         check(control->getParameterCount()>75,"parameter count");
     }
     Host(const Host&)=delete;
+    Host& operator=(const Host&)=delete;
     void stop() {
         if(!running) return;
         ok(processor->setProcessing(false),"stop");

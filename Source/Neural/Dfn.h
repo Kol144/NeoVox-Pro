@@ -35,7 +35,7 @@ private:
     std::array<float,48*64> c1_{};
     void gru(const float* x,int index,size_t w,size_t r,size_t b) noexcept;
     void grouped(const float* x,float* y,int groups,int rows,int cols,size_t offset,bool relu=true) noexcept;
-    void conv(const float* x,float* y,int bins,int step,size_t filter,size_t kernel,size_t bias) noexcept;
+    template<int step> void conv(const float* x,float* y,int bins,size_t filter,size_t kernel,size_t bias) noexcept;
     void encode() noexcept;
     void decodeErb(ErbBands& mask) noexcept;
     void decodeFilter(float* taps) noexcept;

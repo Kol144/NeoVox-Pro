@@ -1,4 +1,7 @@
 #include "DSP/Engine.h"
+#ifdef NV_LOAD_PLUGIN
+#include "HostIO.h"
+#endif
 #include <charconv>
 #include <cstdio>
 #include <stdexcept>
@@ -19,6 +22,15 @@ int integer(std::string_view x) {
 }
 }
 int main(int argc,char** argv) try {
+#ifdef NV_LOAD_PLUGIN
+    if(argc<6) {
+        std::fprintf(stderr,"neovox_vst_render MODULE RATE CHANNELS BLOCK REFERENCE [id=value] ...\n");
+        return 2;
+    }
+    test::Library library(argv[1]);
+    test::Host host(library);
+    --argc;++argv;
+#endif
     if(argc<5) {
         std::fprintf(stderr,"render RATE CHANNELS BLOCK REFERENCE [id=value] ... < input.f32 > aligned.f32\n");
         return 2;
@@ -40,11 +52,19 @@ int main(int argc,char** argv) try {
         if(!validId(p) || specs()[p].clamp(v)!=v) throw std::invalid_argument("Bad parameter: "+arg);
         s.set(p,v);
     }
+    const int maxBlock=block?block:1024;
+#ifdef NV_LOAD_PLUGIN
+    Session state;
+    state.current()=s;
+    host.restore(state);
+    host.start(sr,channels,maxBlock,test::V::kSample32,test::V::kOffline,ref!=0);
+    const int delay=int(host.processor->getLatencySamples());
+#else
     auto engine=std::make_unique<Engine>();
     engine->prepare(sr,channels,s.quality());
     const int delay=engine->latency();
+#endif
     const int frame=channels+ref;
-    const int maxBlock=block?block:1024;
     std::vector<float> io(maxBlock*frame);
     std::array<std::vector<float>,3> buffers;
     for(auto& v:buffers) v.resize(maxBlock);
@@ -62,13 +82,19 @@ int main(int argc,char** argv) try {
         }
         for(int i=0;i<got;++i) for(int c=0;c<frame;++c) buffers[c][i]=io[i*frame+c];
         float* y[]={buffers[0].data(),buffers[1].data()};
+#ifdef NV_LOAD_PLUGIN
+        test::process(host,y,y,channels,got,ref?buffers[channels].data():nullptr);
+#else
         const float* x[]={y[0],y[1]};
         engine->process(x,y,got,s,ref?buffers[channels].data():nullptr);
+#endif
         int first=std::min(got,skip);
         skip-=first;
         for(int i=first;i<got;++i) for(int c=0;c<channels;++c) io[(i-first)*channels+c]=y[c][i];
         if(std::fwrite(io.data(),sizeof(float)*channels,got-first,stdout)!=size_t(got-first)) return 4;
     }
+#ifndef NV_LOAD_PLUGIN
     if(!engine->meters.modelOk || engine->meters.faults.load()) return 5;
+#endif
     return std::fflush(stdout)==0 ? 0 : 6;
 } catch(const std::exception& e) { std::fprintf(stderr,"%s\n",e.what()); return 1; }

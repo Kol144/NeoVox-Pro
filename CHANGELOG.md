@@ -15,3 +15,4 @@
 * Se reduce el tiempo de dibujo con un búfer Win32, antialiasing propio y máscaras de texto reutilizables. Se añade búsqueda de parámetros por coordenadas, menú opcional del host e interpolación de potencia entre bins de la FFT visual.
 * Suspensión de la cadena al terminar la transición a señal seca. Medición del bloque completo con automatización, estimación de memoria del DSP y pesos independientes del conjunto residente. Herramienta CSV y prueba de asignaciones. Proyecciones pequeñas AVX2 especializadas.
 * FFT real con empaquetado par/impar, mariposas de pares conjugados y pruebas de todas las longitudes admitidas de 2 a 8192.
+* Incorporadas las pruebas de integración VST3 de archivo, un renderizador de referencia para el módulo cargado por el host, verificación de los 16 archivos de fábrica y pasos de convolución fijados en compilación.
