@@ -63,7 +63,7 @@ void ChainProcessor::analyseSpeech(const Geometry& g,const Samples& w,const Hist
         t.faults.fetch_add(1,std::memory_order_relaxed);
         t.modelOk=false;
     }
-    t.voice.store(speech_.voice,std::memory_order_relaxed);
+    t.voice.store(speech_.ready()?speech_.voice:0.f,std::memory_order_relaxed);
 }
 
 void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Telemetry& t,
@@ -80,11 +80,11 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
     const bool needNet=bands_.active && (s.mix(Denoise)>0 || s.mix(Isolation)>0);
     if(needNet) analyseSpeech(g,window,history,t);
     else { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
-    if(!bands_.active || !s.mix(Denoise)) denoiser_.reset();
+    if(!speech_.ready() || !s.mix(Denoise)) denoiser_.reset();
     if(!s.mix(DeHum)) hum_.reset();
     if(!s.mix(DeClip)) clip_.reset();
     if(!bands_.active || !s.mix(DeReverb)) room_.reset();
-    if(!bands_.active || !s.mix(Isolation)) isolation_.reset();
+    if(!speech_.ready() || !s.mix(Isolation)) isolation_.reset();
     if(!bands_.active || !s.mix(DeWind)) wind_.reset();
     if(!bands_.active || !s.mix(DeBreath)) breath_.reset();
     if(!bands_.active || !s.mix(DeBleed)) bleed_.reset();
@@ -94,7 +94,10 @@ void ChainProcessor::render(Stereo& x,const Geometry& g,const Settings& s,Teleme
         fft_.forward(history[2].data(),guide_[0].data(),window.data());
     Settings full=s;
     for(auto m:s.order()) {
-        if(!s.mix(m) || (m>=DeWind && !bands_.active)) {
+        // A freshly woken neural stream has no aligned estimate yet.
+        // Leave those frames untouched instead of applying an empty filter.
+        const bool waiting=(m==Denoise || m==Isolation) && !speech_.ready();
+        if(waiting || !s.mix(m) || (m>=DeWind && !bands_.active)) {
             activity_[m]=0;
             t.activity[m].store(0,std::memory_order_relaxed);
             continue;

@@ -18,3 +18,4 @@
 * Incorporadas las pruebas de integración VST3 de archivo, un renderizador de referencia para el módulo cargado por el host, verificación de los 16 archivos de fábrica y pasos de convolución fijados en compilación.
 * El hilo de audio usa una única comparación atómica por punto de automatización. Una edición posterior o un cambio de banco impiden que el punto sobrescriba el ajuste nuevo.
 * Ampliadas las pruebas de audio con una voz cantada real sin acompañamiento y una respuesta medida en una sala.
+* Conservado el audio alineado mientras se llenan las dos tramas de contexto de Denoise y Voice Isolation al salir de reposo.

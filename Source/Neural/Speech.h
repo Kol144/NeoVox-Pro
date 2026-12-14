@@ -21,7 +21,7 @@ class Speech {
     DeepStream mid_,second_;
     FastMask fast_;
     Spectrum alternate_{};
-    bool active_=false;
+    int context_=0;
 public:
     Spectrum gains{};
     float voice=0;
@@ -30,5 +30,7 @@ public:
     bool valid() const noexcept { return mid_.valid(); }
     bool process(const Spectrum&,const Spectrum* other,const Geometry&) noexcept;
     void suspend() noexcept;
+    // The full model estimates the frame two hops behind its input.
+    bool ready() const noexcept { return context_==3; }
 };
 } // namespace nv

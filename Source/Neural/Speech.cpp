@@ -80,7 +80,7 @@ void Speech::prepare(const Geometry& g) noexcept {
     reset();
 }
 void Speech::reset() noexcept {
-    active_=false;
+    context_=0;
     voice=0;
     fast_.reset();
     mid_.reset();
@@ -88,10 +88,10 @@ void Speech::reset() noexcept {
     gains.fill({1,0});
 }
 void Speech::suspend() noexcept {
-    if(active_) reset();
+    if(context_!=0) reset();
 }
 bool Speech::process(const Spectrum& in,const Spectrum* other,const Geometry& g) noexcept {
-    active_=true;
+    context_=g.deep()?std::min(3,context_+1):3;
     if(!g.deep()) { voice=fast_.infer(in,g,gains); return true; }
     float snr;
     if(!mid_.infer(in,g,gains,snr)) { reset(); return false; }

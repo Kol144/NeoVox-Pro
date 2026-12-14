@@ -99,6 +99,34 @@ void transitions(Engine& e) {
     REQUIRE(maxDryError<1.e-6f);
     REQUIRE(worst<.021f);
 }
+void coldStart(Engine& e) {
+    // When waking mid-stream DFN's first two centre frames do not yet
+    // exist. The delayed dry signal must cover those hops in both channels.
+    float worst=0;
+    for(auto profile:{Quality::Balanced,Quality::Ultra}) for(auto m:{Denoise,Isolation}) {
+        Settings s;
+        s.set(Profile,float(profile));
+        s.set(Denoise,Enabled,0);
+        s.set(m,Amount,100);
+        e.prepare(48000,2,profile);
+        constexpr int h=480;
+        std::array<float,h> l,r;
+        float* audio[]={l.data(),r.data()};
+        auto wave=[](int i) {return .23f*float(std::sin(i*(188.*2*std::numbers::pi/48000)));};
+        for(int pass=0;pass<14;++pass) {
+            if(pass==9) s.set(m,Enabled,1);
+            for(int i=0;i<h;++i) l[i]=r[i]=wave(pass*h+i);
+            watching=true;
+            e.process(audio,audio,h,s);
+            watching=false;
+            if(pass<9 || pass>11) continue;
+            for(int i=0;i<h;++i) for(auto* ch:audio)
+                worst=std::max(worst,std::abs(ch[i]-wave(pass*h+i-e.latency())));
+        }
+    }
+    std::printf("Maximum error before neural lookahead available %.8f.\n",worst);
+    REQUIRE(worst<2.e-6f);
+}
 void randomBlocks(Engine& e,int rounds) {
     std::mt19937 rng(173104);
     std::uniform_real_distribution<float> noise(-.1f,.1f);
@@ -160,6 +188,7 @@ int main(int argc,char** argv) {
     auto engine=std::make_unique<Engine>();
     REQUIRE(modelData() && modelBytes()==8537632);
     transitions(*engine);
+    coldStart(*engine);
     int rounds=argc==2?std::clamp(std::atoi(argv[1]),32,100000):32;
     randomBlocks(*engine,rounds);
     REQUIRE(!allocations && !deallocations);
