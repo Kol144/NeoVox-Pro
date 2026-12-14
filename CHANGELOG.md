@@ -21,3 +21,4 @@
 * Conservado el audio alineado mientras se llenan las dos tramas de contexto de Denoise y Voice Isolation al salir de reposo.
 * Entrada auxiliar de dos canales con cancelación por mínimos cuadrados regularizada. El seguimiento del zumbido usa los dos canales sin sumar ondas que puedan cancelarse. La detección de tono también admite una voz situada a la derecha.
 * El renderizador permite cargar archivos nvx verificados. Añadidas 55 comparaciones, medición de transparencia sobre señal limpia y exportación comprobada de WAV alineados.
+* Ampliadas las pruebas de integración con menús y diálogos nativos de presets en un perfil independiente.

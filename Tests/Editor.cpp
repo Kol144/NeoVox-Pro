@@ -1,4 +1,7 @@
 #include "TestHost.h"
+#include "MenuDriver.h"
+#include "LibraryUI.h"
+#include "Presets/Factory.h"
 #include "pluginterfaces/gui/iplugviewcontentscalesupport.h"
 #include "pluginterfaces/vst/ivstplugview.h"
 #include <objidl.h>
@@ -101,6 +104,10 @@ struct Editor {
         SendMessageW(child,WM_LBUTTONUP,0,MAKELPARAM(x,y));
         paint();
     }
+    void menu(int x,int y,std::initializer_list<int> keys) {
+        MenuDriver drive(child,keys);
+        click(x,y);
+    }
     void drag(int x,int y,int u,int v) {
         SendMessageW(child,WM_LBUTTONDOWN,MK_LBUTTON,MAKELPARAM(x,y));
         for(int i=1;i<=5;++i)
@@ -176,6 +183,10 @@ int main(int argc,char** argv) {
         host.restore(nv::Session{});
         host.start();
         exercise(host,output,signal);
+        if(argc==5 && std::string_view(argv[4])=="--disposable-profile") {
+            Editor ui(host,output);
+            exerciseLibrary(ui,host,output);
+        }
     }
     std::puts("Editor integration passed.");
 }
@@ -303,6 +314,31 @@ void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio)
     }
     {
         Editor second(host,folder);
+        const auto initial=host.state();
+        second.menu(901,35,{VK_END,VK_RETURN});
+        check(host.state().current().quality()==Quality::Live,"quality menu");
+        second.menu(385,36,{VK_HOME,VK_RIGHT,VK_HOME,VK_DOWN,VK_RETURN});
+        check(host.state().current()==factory()[1].sound,"factory submenu");
+        second.menu(385,36,{VK_END,VK_RETURN});
+        check(host.state().current()==initial.current(),"restore factory defaults");
+        second.menu(1118,36,{VK_HOME,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.theme==4,"theme popup");
+        second.menu(1118,36,{VK_HOME,VK_DOWN,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.language==1,"language popup");
+        second.menu(1118,102,{VK_HOME,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.resolution==3,"FFT resolution menu");
+        second.menu(1118,102,{VK_HOME,VK_DOWN,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.smoothing==3,"FFT smoothing menu");
+        second.menu(1118,102,{VK_HOME,VK_DOWN,VK_DOWN,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.speed==2,"display speed menu");
+        second.menu(1118,102,{VK_HOME,VK_DOWN,VK_DOWN,VK_DOWN,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.zoom==2,"FFT zoom menu");
+        second.menu(1118,102,{VK_END,VK_UP,VK_UP,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.history==3,"history length menu");
+        second.menu(1118,102,{VK_END,VK_UP,VK_RIGHT,VK_END,VK_RETURN});
+        check(host.state().ui.curves==7,"spectrum curves menu");
+        check(host.state().current()==initial.current(),"display menus changed audio");
+        std::puts("Quality, factory, restore, theme, language, FFT and history popup gestures passed.");
         second.click(146,103);
         check(host.state().ui.advanced==1,"reopen and interact");
         host.restore(Session{});
