@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.gz binary
+*.f32 binary
+*.ogg binary
+*.wav binary
+*.nvx binary
+ThirdParty/Licenses/*.txt -text

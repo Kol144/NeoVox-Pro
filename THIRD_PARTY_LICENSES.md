@@ -14,3 +14,10 @@ La lectura de entrenamiento de la red pequeña es Ashiel Mystery, capítulo 2, p
 
 Vibe Ace de Kevin MacLeod, CC BY 3.0, y Danza húngara n.º 5 por US Army Strings, marcada como dominio público en la fuente. Ver Tests/Audio/ATTRIBUTION.txt. Se usan extractos con cambios de nivel para ensayos y mezclas.
 Pruebas con grabaciones y su transformación. Se incluyen vocadito_1.wav (Bittner et al., S1, CC BY 4.0, índice de mirdata verificado) y VOiCES-rm1.wav (Lab41/SRI, CC BY 4.0, adaptación corta a 8 kHz del tutorial de torchaudio). Fuentes, créditos completos, licencias y SHA-256 en [Tests/Audio/ATTRIBUTION.txt](Tests/Audio/ATTRIBUTION.txt). Solo se utilizan para evaluación, sin ajuste de pesos.
+## Bibliotecas estáticas del binario MinGW
+
+La compilación cruzada x64 emplea el runtime y los encabezados de MinGW-w64 12.0.0-5. Se adjunta [el inventario de licencias](ThirdParty/Licenses/MinGW-w64.txt) del paquete de Debian, incluidos winpthreads (Expat) y sus cabeceras BSD de Lockless Inc. Se incluyen avisos del paquete completo por precaución. No todos sus componentes se enlazan. SHA-256 de mingw-w64-x86-64-dev.deb `0bf89cf7454cccb49cd2a46a6f7b33896f6ae3a1a2fe33e02c40be6155bbb385`.
+
+GCC 14.2.0-19+27+b1 aporta libgcc y libstdc++ con [GPLv3](ThirdParty/Licenses/GPL-3.txt) o posterior y [GCC Runtime Library Exception 3.1](ThirdParty/Licenses/GCC-Exception.txt). Compilación con GCC sin complementos externos del compilador. SHA-256 del paquete Debian gcc-mingw-w64-x86-64-posix-runtime `c898d96177574a8a7238564a1e799d8ddfed5a3d2ea005510305f9ad466a6f59`. Estas notas corresponden a la construcción MinGW. La ruta MSVC usa el CRT de Microsoft.
+
+Se incluyen además los textos de las licencias [CC BY 3.0](ThirdParty/Licenses/CC-BY-3.0.txt) y [CC BY 4.0](ThirdParty/Licenses/CC-BY-4.0.txt) para los recursos musicales y vocales. La atribución individual acompaña también las muestras procesadas. Las licencias de los recursos de terceros no conceden por sí solas derechos de publicación del conjunto de NeoVox Pro.
