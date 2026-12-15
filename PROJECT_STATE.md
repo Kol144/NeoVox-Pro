@@ -1,6 +1,8 @@
 # NeoVox Pro · estado de continuidad
 
-**15 de diciembre de 2026 · Fase 13 · 0.9.1 en evaluación.** Compilación Windows x64 disponible y probada bajo Wine. Sigue abierta la aceptación en Windows nativo. Lee [informe](Documentation/FinalReport.md), [matriz](TASKS.md), [incidencias](KNOWN_ISSUES.md) y [plan](ROADMAP.md) antes de continuar.
+**15 de diciembre de 2026 · Revisión acústica tras la fase 13.** La entrega 0.9.1 permanece en `dist`. En su extracción final, pluginval nivel 10 terminó con SUCCESS, semilla `0x710a5fa`, y el validador 47/47. La reconstrucción limpia reprodujo el módulo y el reempaquetado los cuatro archivos byte a byte. Se incorporó el [banco de respiraciones naturales](Documentation/SpeechEvaluation.md). La línea base es 5/215 eventos atenuados al menos 2 dB en desarrollo. Siguiente paso, corregir DeBreath y validar por separado en las 94 lecturas reservadas. La entrega de Git queda limitada al repositorio privado que indique el usuario.
+
+**0.9.1 en evaluación.** Compilación Windows x64 disponible y probada bajo Wine. Sigue abierta la aceptación en Windows nativo. Lee [informe](Documentation/FinalReport.md), [matriz](TASKS.md), [incidencias](KNOWN_ISSUES.md) y [plan](ROADMAP.md) antes de continuar.
 
 - **Último hito.** Prueba prolongada de ambos motores, dos barridos de carga, verificación del instalador, reconstrucción limpia y auditoría del conjunto de entrega. Una exportación de ensayo con los informes pasó la revisión de las 3 distribuciones ZIP y el instalador, 16 presets, 105 pistas, 55 filas de métricas y 237 archivos de fuentes. Se reabrieron las dos ediciones de 12 páginas y se comprobaron sus enlaces locales.
 - **Último commit estable anterior al cierre de esta ficha** `cbb6435`. El diagnóstico local procede de `3bff07b`. El identificador de clase y los 89 ID de parámetro se conservan. Consulta `git log -5 --oneline` para los cambios posteriores.

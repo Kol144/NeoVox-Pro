@@ -1,0 +1,36 @@
+# Respiraciones naturales · protocolo independiente
+
+## Fuentes de evaluación
+
+Se seleccionaron 376 locuciones originales de [LibriTTS, OpenSLR 60](https://www.openslr.org/60/), de Heiga Zen y colaboradores, con grabaciones procedentes de LibriVox. La licencia del corpus es [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se contrastó la ficha con el [inventario de Piper](https://github.com/rhasspy/piper-samples/blob/0a493b1f09c263304635265fb3e7c92748e2a0b5/samples/en/en_US/libritts/high/MODEL_CARD).
+
+La copia de trabajo procede de [LibriVoc, Sun et al.](https://github.com/csun22/LibriVoc-Dataset/tree/5dac316c71470d0c2744f3ba4b9ebd96efe5e4ef). Se usaron exclusivamente las entradas `0 -gt` que identifica `Vocoder.id.rtf` en las dos tablas de etiquetas. La referencia bibliográfica que figura en su sección License no establece condiciones propias para redistribuir la colección de LibriVoc. Se excluyeron los seis tipos de audio generado por vocoder. Solo se evaluaron grabaciones originales, sin entregar grabaciones, modelos ni tablas del proyecto.
+
+Las ventanas de inhalación provienen de los CSV de [Respiro-en](https://github.com/ydqmkkx/Respiro-en/tree/70e01c60c2f582c41092730680f2894ab24d6467), Dong Yang y colaboradores, Interspeech 2024, [artículo](https://arxiv.org/abs/2402.00288). Su repositorio publica una licencia MIT y describe anotación manual de desarrollo y prueba. Se leen únicamente las marcas temporales. Los fonemas proceden de [LibriTTS-R-MFA](https://github.com/unilight/LibriTTS-R-MFA/tree/5e7a5eb8b7ae56503620347e8fd5216e40810356), Apache-2.0, y son alineaciones automáticas con Montreal Forced Aligner. Estas dos referencias corresponden a LibriTTS-R, la edición restaurada. Se contrastan por ID y duración con LibriTTS. Puede haber diferencias acústicas y pequeños desplazamientos. Se conservan los tiempos publicados sin optimizarlos contra la salida.
+
+Los archivos de trabajo se conservan aparte. Las pruebas incluyen únicamente el índice por identificador, hashes y resultados numéricos. Los datos no se usan para entrenar redes ni se integran en el VST3. Los cambios de reglas DSP se evalúan sobre **282 lecturas de 28 personas**. Se reservan **94 lecturas de otras 12 personas** para la medición independiente. La selección es la intersección por identificador de los archivos originales disponibles, la tabla anotada y el índice de fonemas. No constituye una muestra clínica ni representa todos los idiomas.
+
+## Método fijado antes del ajuste
+
+- Se ejecuta cada locución por separado. Se lee el PCM de 24 kHz mono y se remuestrea por convolución polifásica a 48 kHz, sin normalización de nivel. La señal pasa por el renderizador con bloques variables y retardo compensado.
+- Solo se activa DeBreath. El ensayo principal usa Balanced, intensidad 80 %, mezcla 100 %, sensibilidad 50 %, ataque 32 ms y recuperación 130 ms.
+- Se calcula la caída RMS en dB de cada **intervalo completo** anotado, incluidos los bordes. Se cuentan los intervalos que bajan al menos 2 dB y se informa también la mediana.
+- En tramas consecutivas de 10 ms con entrada de al menos −72 dBFS se mide la proporción que baja al menos 1 dB. Se separan las tramas dentro de respiración, fuera de ella, en fonemas de habla y en S, SH, F, TH y HH. Se usa el centro de trama y se da prioridad a la marca humana cuando se solapan categorías. Estas proporciones miden efecto audible potencial. No son una puntuación clínica ni una clasificación exhaustiva de consonantes.
+- Se informa toda la selección. Los ensayos sintéticos de respiración y canto se mantienen aparte. Una mejora en habla leída no demuestra el mismo resultado en respiraciones cantadas.
+
+## Reproducción opcional
+
+Desde el árbol de fuentes, el primer comando permite obtener unos 276 MB de recursos públicos en una carpeta de desarrollo. Requiere red en esa máquina. Omitir `--fetch` para usar una copia local ya disponible. El programa de preparación verifica los hashes, limita la lectura y extrae solo los registros indicados. La compilación normal y el uso del plugin son independientes de este banco.
+
+```bash
+python3 Scripts/prepare_breath.py Results/Corpus --fetch
+python3 Scripts/prepare_breath.py Results/Corpus
+python3 Tests/breath.py --corpus Results/Corpus --split dev --csv Results/dev.csv --program build/neovox_render
+python3 Tests/breath.py --corpus Results/Corpus --split test --csv Results/test.csv --program build/neovox_render
+```
+
+Para medir el componente real se puede pasar después de `--program` el renderizador `neovox_vst_render` y la ruta interna del módulo, con Wine al principio cuando corresponda. Cada CSV registra ID, duración, recuento de eventos, tramas evaluadas y reducción de cada intervalo.
+
+## Punto de partida
+
+La versión 0.9.1 redujo al menos 2 dB en 5 de 215 eventos del conjunto de desarrollo. La mediana fue 0,00 dB. Se redujeron al menos 1 dB en el 5,72 % de las tramas de respiración y en el 2,83 % de las fricativas evaluadas. Los [resultados iniciales](Evidence/Breath-091-dev.csv) justifican mantener activa la revisión de DeBreath pese al buen resultado con ruido de respiración sintetizado.
