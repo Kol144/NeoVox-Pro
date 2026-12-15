@@ -17,11 +17,17 @@ El VST3 incluye los modelos y los 16 presets. Funciona localmente con CPU, sin c
 
 **Alcance de la comprobación.** El binario x64 se compiló con MinGW-w64 y se ejercitó bajo Wine en Linux. Quedan pendientes Windows 10 y 11 nativos, FL Studio, i5-10400 y evaluación auditiva humana. Los ejecutables carecen de firma Authenticode. Comprueba su origen y los hashes SHA-256 antes de instalarlos. La separación vocal no identifica hablantes y la restauración de recortes solo estima los picos perdidos.
 
+### Comprueba tu copia sin instalarla
+
+Tras extraer el ZIP de Windows en una carpeta con permiso de escritura, ejecuta **Check-VST3.cmd**. Los cuatro pasos validan el descriptor, el procesamiento, la automatización y restauración del proyecto, el bus auxiliar y las pruebas oficiales del SDK. El informe queda en el mismo directorio. **PASS 4/4** se refiere a esa copia del VST3. Mantén las carpetas Verification y Benchmark fuera de la carpeta de instalación del plugin.
+
 ## English quick start
 
 Close the DAW. Extract the Windows ZIP and copy the entire `NeoVox Pro.vst3` folder to `C:\Program Files\Common Files\VST3\`, or use the optional installer once. In FL Studio choose **Options > Manage plugins > Find installed plugins**. Insert **NeoVox Pro** in a mixer effect slot. Start with **Clean Vocals**. Review the four-second **Auto Analyze** report before applying any changes.
 
 All models and 16 presets are built in. No Python, GPU, account or Internet connection is required. This unsigned evaluation build was cross-compiled for Windows x64 and exercised under Wine. Native Windows 10/11, FL Studio and i5-10400 testing and human listening are outstanding. Check the SHA-256 sums and keep backups of recordings and projects.
+
+To check the unpacked copy on Windows, run **Check-VST3.cmd** in the extracted folder. The script runs the local module descriptor, host, reference bus and Steinberg validator checks. Look for **PASS 4/4** and keep the report locally. Install only the VST3 bundle.
 
 ## Contenido técnico
 

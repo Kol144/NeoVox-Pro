@@ -225,6 +225,10 @@ Compare A/B and bypass on a pause, a loud vowel, a consonant and a held note. Us
 | Clicks on playback | Try Eco, a larger buffer or fewer instances. Close the editor to isolate graphics cost. Check an offline render. |
 | Rejected preset | Check the name, format, free space and permissions. Keep the original and export again from the source installation. |
 
+### Verify the extracted copy
+
+In the Windows ZIP, open **Check-VST3.cmd** in a writable folder. The script checks metadata, audio, state recall, the auxiliary bus and the Steinberg validator. Look for **PASS 4/4** when all four stages complete. The report stays local and may contain paths. Review it before sharing. The test leaves your installed copy untouched and runs without opening FL Studio.
+
 ### Comparison material
 
 The WAV archive includes clean targets, degraded recordings, aligned output, difference signals and some reference feeds at 48 kHz, 24-bit PCM. Compare files within each folder because levels are adjusted as a group. The optional benchmark saves a local CSV and sends no data.

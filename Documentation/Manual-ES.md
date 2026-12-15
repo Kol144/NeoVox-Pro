@@ -225,6 +225,10 @@ Alterna A/B y omisión en una pausa, una vocal fuerte, una consonante y una nota
 | Clics al reproducir | Prueba Eco, un búfer mayor o menos instancias. Cierra la vista para separar el coste gráfico. Comprueba un render offline. |
 | Ajuste rechazado | Comprueba nombre, formato, espacio y permisos. Conserva el original y vuelve a exportar desde la instalación de origen. |
 
+### Comprueba la copia extraída
+
+En el ZIP de Windows, abre **Check-VST3.cmd** desde una carpeta con permiso de escritura. El script comprueba el descriptor, el audio, el estado, el bus auxiliar y el validador de Steinberg. Verás **PASS 4/4** si las cuatro etapas se completan. El informe local puede contener rutas de archivos. Revísalo antes de compartirlo. Esta prueba no abre FL Studio ni modifica la instalación.
+
 ### Material de comprobación
 
 El archivo WAV contiene referencias limpias, versiones degradadas, salida compensada, diferencia y algunas referencias auxiliares en PCM de 24 bits a 48 kHz. Compara dentro de una misma carpeta porque los niveles se han ajustado por grupo. El banco de pruebas opcional guarda un CSV local. No envía datos.

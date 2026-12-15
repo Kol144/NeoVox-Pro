@@ -88,13 +88,13 @@ jobs:
           $folder = Join-Path $env:RUNNER_TEMP 'NeoVox QA'
           Expand-Archive -LiteralPath 'dist/NeoVox-Pro-Windows-x64.zip' -DestinationPath $folder
           $bundle = Join-Path $folder 'NeoVox Pro.vst3'
-          $module = Join-Path $bundle 'Contents/x86_64-win/NeoVox Pro.vst3'
-          & build/Release/host_tests.exe $module
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & build/tools/Release/moduleinfotool.exe -validate -path $bundle
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & build/tools/Release/validator.exe $bundle | Tee-Object -FilePath Results/Validator.log
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & (Join-Path $folder 'Check-VST3.cmd') --no-pause
+          $status = $LASTEXITCODE
+          $diagnostics = Get-ChildItem -LiteralPath $folder -Filter 'NeoVox-Pro-Check-*.txt'
+          if ($diagnostics.Count -ne 1) { throw 'Expected one diagnostic report' }
+          Copy-Item -LiteralPath $diagnostics.FullName -Destination Results/Validator.log
+          if ($status -ne 0) { throw "Local validation failed with code $status" }
+          if (!(Select-String -Quiet -Path Results/Validator.log -Pattern '^PASS 4/4')) { throw 'Missing check result' }
           $pv = Get-ChildItem "$env:RUNNER_TEMP/pluginval" -Recurse -Filter pluginval.exe | Select-Object -First 1
           if (!$pv) { throw 'pluginval not found in verified archive' }
           & $pv.FullName --strictness-level 10 --validate $bundle 2>&1 | Tee-Object -FilePath Results/pluginval.log

@@ -37,3 +37,4 @@
 * El texto de ayuda del analizador indica la media de potencias por canal. Las pruebas del editor capturan cinco pantallas en español e inglés con una entrada reproducible.
 * Manuales ES y EN con 12 páginas, capturas del producto y secciones de instalación, escucha, señales de referencia y diagnóstico.
 * El auditor verifica las rutas de archivos en Windows, la coherencia de los campos de los presets, la integridad de ambos PDF y la alineación de los 105 WAV extraídos de su ZIP.
+* El ZIP de Windows incluye Check-VST3.cmd. Ejecuta las pruebas de audio, estado, referencia y metadatos sobre la carpeta extraída y guarda un informe local sin instalar herramientas.

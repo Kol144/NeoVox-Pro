@@ -10,7 +10,7 @@ import stat
 import wave
 from zipfile import ZipFile
 
-from package import (BINARY, CID, MANIFEST, METADATA, MODEL_SHA, NOTICES, SETUP,
+from package import (BINARY, CID, MANIFEST, METADATA, MODEL_SHA, NOTICES, SETUP, VERIFICATION,
                      check_binary, check_preset, digest, manifest, read, require, safe)
 
 
@@ -85,6 +85,12 @@ def audit(folder):
     require(inventory["plugin_sha256"] == digest(runtime[BINARY]), "Plugin checksum mismatch")
     require(inventory["installer_sha256"] == digest(setup), "Installer checksum mismatch")
     require(inventory["benchmark_sha256"] == digest(runtime["Benchmark/neovox_benchmark.exe"]), "Benchmark mismatch")
+    require(runtime["Check-VST3.cmd"] == src["Packaging/Check-VST3.cmd"], "Wrong diagnostic script")
+    require(set(inventory["verification_sha256"]) == set(VERIFICATION), "Incomplete diagnostic inventory")
+    for name in VERIFICATION:
+        tool = runtime["Verification/"+name]
+        check_binary(tool, False)
+        require(digest(tool) == inventory["verification_sha256"][name], "Tool mismatch: "+name)
     for item in (BINARY, METADATA, NOTICES):
         data = runtime[item]
         require(data in setup and digest(data).encode() in setup, "Different installer content: "+item)

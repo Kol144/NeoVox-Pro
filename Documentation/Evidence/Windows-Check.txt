@@ -1,0 +1,410 @@
+NeoVox Pro - Offline VST3 checks / Pruebas VST3 locales
+
+Microsoft Windows 10.0.19043
+1/4  VST3 metadata / Descriptor VST3
+2/4  Audio, automation and state / Audio, automatizacion y estado
+89 unique host parameters and both bus layouts checked.
+Project recall into a second instance, partial reads, CRC rejection and isolation passed.
+192 mono/stereo, realtime/offline bypass renders matched sample by sample (32-bit host).
+192 mono/stereo, realtime/offline bypass renders matched sample by sample (64-bit host).
+32 offline renders of the nine stages with auxiliary reference, in-place, 32-bit. Largest engine delta 0.
+32 offline renders of the nine stages with auxiliary reference, in-place, 64-bit. Largest engine delta 0.
+Host reconfiguration, exact event offsets, simultaneous changes and silent flags passed.
+VST3 integration passed.
+3/4  Auxiliary inputs / Entradas auxiliares
+DeBleed route 0, 1 channel(s) 32-bit, residual reduction 22.11 dB
+DeBleed route 0, 1 channel(s) 64-bit, residual reduction 22.11 dB
+DeBleed route 0, 2 channel(s) 32-bit, residual reduction 21.70 dB
+DeBleed route 0, 2 channel(s) 64-bit, residual reduction 21.70 dB
+DeBleed route 1, 1 channel(s) 32-bit, residual reduction 21.06 dB
+DeBleed route 1, 1 channel(s) 64-bit, residual reduction 21.06 dB
+DeBleed route 1, 2 channel(s) 32-bit, residual reduction 22.03 dB
+DeBleed route 1, 2 channel(s) 64-bit, residual reduction 22.03 dB
+DeBleed route 2, 1 channel(s) 32-bit, residual reduction 19.89 dB
+DeBleed route 2, 1 channel(s) 64-bit, residual reduction 19.89 dB
+DeBleed route 2, 2 channel(s) 32-bit, residual reduction 20.29 dB
+DeBleed route 2, 2 channel(s) 64-bit, residual reduction 20.29 dB
+DeBleed route 3, 1 channel(s) 32-bit, residual reduction 23.86 dB
+DeBleed route 3, 1 channel(s) 64-bit, residual reduction 23.86 dB
+DeBleed route 3, 2 channel(s) 32-bit, residual reduction 23.40 dB
+DeBleed route 3, 2 channel(s) 64-bit, residual reduction 23.40 dB
+DeBleed route 4, 1 channel(s) 32-bit, residual reduction 17.52 dB
+DeBleed route 4, 1 channel(s) 64-bit, residual reduction 17.52 dB
+DeBleed route 4, 2 channel(s) 32-bit, residual reduction 23.56 dB
+DeBleed route 4, 2 channel(s) 64-bit, residual reduction 23.56 dB
+4/4  Steinberg VST3 validator / Validador VST3 de Steinberg
+* Loading module...
+
+	.\NeoVox Pro.vst3
+
+* Check valid bundle structure...
+
+* Scanning classes...
+
+  Factory Info:
+	vendor = NeoVox
+	url =
+	email =
+
+  Class Info 0:
+	name = NeoVox Pro
+	category = Audio Module Class
+	subCategories = Fx|Restoration
+	version = 0.9.1
+	sdkVersion = VST 3.8.1
+	cid = 5FA9E812CC714507BA9BCE6173B8C30D
+
+* Checking snapshots...
+
+Info: No snapshots in Bundle.
+
+* Creating tests...
+
+* Running tests...
+
+-------------------------------------------------------------
+TestSuite : NeoVox Pro
+-------------------------------------------------------------
+
+-------------------------------------------------------------
+TestSuite : General Tests
+-------------------------------------------------------------
+
+[Scan Editor Classes]
+Info:  ===Scan Editor Classes ====================================
+Info:  Processor and edit controller united.
+[Succeeded]
+
+[Scan Buses]
+Info:  ===Scan Buses ====================================
+Info:  => Audio Buses: [2 In(s) => 1 Out(s)]
+Info:       In [0]: "Input" (Main-Default Active)
+Info:       In [1]: "Bleed reference" (Aux-Default Active)
+Info:       Out[0]: "Output" (Main-Default Active)
+Info:  => Event Buses: [0 In(s) => 0 Out(s)]
+[Succeeded]
+
+[Scan Parameters]
+Info:  ===Scan Parameters ====================================
+Info:  This component exports 89 parameter(s)
+Info:     Parameter 000 (id=0): [title="Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 001 (id=1): [title="Global mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 002 (id=2): [title="Quality"] [unit=""] [type = Discrete, default = 0.333333, unit = 0]
+Info:     Parameter 003 (id=3): [title="Chain order"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 004 (id=4): [title="Level match"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 005 (id=5): [title="Output"] [unit="dB"] [type = Float, default = 0.666667, unit = 0]
+Info:     Parameter 006 (id=8): [title="X1 Crossover"] [unit="Hz"] [type = Float, default = 0.003640, unit = 0]
+Info:     Parameter 007 (id=9): [title="X2 Crossover"] [unit="Hz"] [type = Float, default = 0.012739, unit = 0]
+Info:     Parameter 008 (id=10): [title="X3 Crossover"] [unit="Hz"] [type = Float, default = 0.044586, unit = 0]
+Info:     Parameter 009 (id=11): [title="X4 Crossover"] [unit="Hz"] [type = Float, default = 0.135578, unit = 0]
+Info:     Parameter 010 (id=12): [title="X5 Crossover"] [unit="Hz"] [type = Float, default = 0.363057, unit = 0]
+Info:     Parameter 011 (id=16): [title="Band 1 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 012 (id=17): [title="Band 2 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 013 (id=18): [title="Band 3 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 014 (id=19): [title="Band 4 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 015 (id=20): [title="Band 5 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 016 (id=21): [title="Band 6 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 017 (id=22): [title="Band 1 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 018 (id=23): [title="Band 2 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 019 (id=24): [title="Band 3 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 020 (id=25): [title="Band 4 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 021 (id=26): [title="Band 5 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 022 (id=27): [title="Band 6 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 023 (id=28): [title="Band 1 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 024 (id=29): [title="Band 2 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 025 (id=30): [title="Band 3 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 026 (id=31): [title="Band 4 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 027 (id=32): [title="Band 5 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 028 (id=33): [title="Band 6 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 029 (id=40): [title="DeClip Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 030 (id=41): [title="DeClip Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 031 (id=42): [title="DeClip Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 032 (id=43): [title="DeClip Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 033 (id=47): [title="DeClip Ceiling"] [unit="dB"] [type = Float, default = 0.972222, unit = 0]
+Info:     Parameter 034 (id=48): [title="DeClip Detection"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 035 (id=56): [title="DeClick Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 036 (id=57): [title="DeClick Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 037 (id=58): [title="DeClick Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 038 (id=59): [title="DeClick Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 039 (id=60): [title="DeClick Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 040 (id=70): [title="DeClick Maximum length"] [unit="ms"] [type = Float, default = 0.237288, unit = 0]
+Info:     Parameter 041 (id=72): [title="DeHum Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 042 (id=73): [title="DeHum Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 043 (id=74): [title="DeHum Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 044 (id=75): [title="DeHum Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 045 (id=80): [title="DeHum Mains"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+Info:     Parameter 046 (id=81): [title="DeHum Fundamental"] [unit="Hz"] [type = Float, default = 0.103448, unit = 0]
+Info:     Parameter 047 (id=82): [title="DeHum Harmonics"] [unit=""] [type = Discrete, default = 0.444444, unit = 0]
+Info:     Parameter 048 (id=83): [title="DeHum Bandwidth"] [unit="Hz"] [type = Float, default = 0.187500, unit = 0]
+Info:     Parameter 049 (id=88): [title="DeWind Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 050 (id=89): [title="DeWind Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 051 (id=90): [title="DeWind Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 052 (id=91): [title="DeWind Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 053 (id=92): [title="DeWind Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 054 (id=93): [title="DeWind Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+Info:     Parameter 055 (id=104): [title="Denoise Active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+Info:     Parameter 056 (id=105): [title="Denoise Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 057 (id=106): [title="Denoise Amount"] [unit="%"] [type = Float, default = 0.620000, unit = 0]
+Info:     Parameter 058 (id=107): [title="Denoise Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 059 (id=108): [title="Denoise Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 060 (id=109): [title="Denoise Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+Info:     Parameter 061 (id=110): [title="Denoise Smoothing"] [unit="%"] [type = Float, default = 0.250000, unit = 0]
+Info:     Parameter 062 (id=111): [title="Denoise Noise floor"] [unit="dB"] [type = Float, default = 0.378788, unit = 0]
+Info:     Parameter 063 (id=120): [title="DeReverb Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 064 (id=121): [title="DeReverb Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 065 (id=122): [title="DeReverb Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 066 (id=123): [title="DeReverb Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 067 (id=124): [title="DeReverb Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 068 (id=125): [title="DeReverb Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+Info:     Parameter 069 (id=133): [title="DeReverb Decay"] [unit="ms"] [type = Float, default = 0.255952, unit = 0]
+Info:     Parameter 070 (id=136): [title="Voice Isolation Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 071 (id=137): [title="Voice Isolation Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 072 (id=138): [title="Voice Isolation Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 073 (id=139): [title="Voice Isolation Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 074 (id=140): [title="Voice Isolation Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 075 (id=141): [title="Voice Isolation Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+Info:     Parameter 076 (id=152): [title="DeBleed Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 077 (id=153): [title="DeBleed Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 078 (id=154): [title="DeBleed Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 079 (id=155): [title="DeBleed Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 080 (id=156): [title="DeBleed Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 081 (id=157): [title="DeBleed Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+Info:     Parameter 082 (id=168): [title="DeBreath Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 083 (id=169): [title="DeBreath Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+Info:     Parameter 084 (id=170): [title="DeBreath Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+Info:     Parameter 085 (id=171): [title="DeBreath Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+Info:     Parameter 086 (id=172): [title="DeBreath Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+Info:     Parameter 087 (id=180): [title="DeBreath Attack"] [unit="ms"] [type = Float, default = 0.163636, unit = 0]
+Info:     Parameter 088 (id=181): [title="DeBreath Release"] [unit="ms"] [type = Float, default = 0.237113, unit = 0]
+[Succeeded]
+
+[MIDI Mapping]
+Info:  ===MIDI Mapping ====================================
+Info:  No MIDI Mapping interface supplied!
+[Succeeded]
+
+[MIDI Learn]
+Info:  ===MIDI Learn ====================================
+Info:  No MIDI Learn interface supplied!
+[Succeeded]
+
+[Scan Units]
+Info:  ===Scan Units ====================================
+Info:  No units found, while controller implements IUnitInfo !!!
+[Succeeded]
+
+[Scan Programs]
+Info:  ===Scan Programs ====================================
+Info:  This component does not export any programs.
+[Succeeded]
+
+[Terminate/Initialize]
+Info:  ===Terminate/Initialize ====================================
+[Succeeded]
+
+[Check Unit Structure]
+Info:  ===Check Unit Structure ====================================
+Info:  No units found, while controller implements IUnitInfo !!!
+Info:  All units have valid parent IDs.
+[Succeeded]
+
+[Valid State Transition 32bits]
+Info:  ===Valid State Transition 32bits ====================================
+[Succeeded]
+
+[Valid State Transition 64bits]
+Info:  ===Valid State Transition 64bits ====================================
+[Succeeded]
+
+[Bus Consistency]
+Info:  ===Bus Consistency ====================================
+[Succeeded]
+
+[Bus Activation]
+Info:  ===Bus Activation ====================================
+Info:     Bus Activation: Input Audio Bus (0) (kMain)
+Info:     Bus Activation: Input Audio Bus (1) (kAux)
+Info:     Bus Activation: Output Audio Bus (0) (kMain)
+[Succeeded]
+
+[Check Audio Bus Arrangement]
+Info:  ===Check Audio Bus Arrangement ====================================
+Info:     Check Input Audio Bus Arrangement (0)
+Info:     Check Input Audio Bus Arrangement (1)
+Info:     Check Output Audio Bus Arrangement (0)
+[Succeeded]
+
+[SideChain Arrangement]
+Info:  ===SideChain Arrangement ====================================
+[Succeeded]
+
+[Suspend/Resume]
+Info:  ===Suspend/Resume ====================================
+[Succeeded]
+
+[Note Expression]
+Info:  ===Note Expression ====================================
+Info:  No Note Expression interface supplied!
+[Succeeded]
+
+[Keyswitch]
+Info:  ===Keyswitch ====================================
+Info:  No Keyswitch interface supplied!
+[Succeeded]
+
+[ProcessContext Requirements]
+Info:  ===ProcessContext Requirements ====================================
+Info:  ProcessContextRequirements:
+Info:   - None
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Single Precision (32 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+Info:    1234.5678 Hz - processed successfully!
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+Info:    1234567.8 Hz - processed successfully!
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+-------------------------------------------------------------
+TestSuite : Double Precision (64 bit) Tests
+-------------------------------------------------------------
+
+[Process Test]
+[Succeeded]
+
+[Process function running in another thread]
+Info:  ===Process function running in another thread ====================================
+[Succeeded]
+
+[Silence Flags]
+Info:  ===Silence Flags ====================================
+[Succeeded]
+
+[Silence Processing]
+Info:  ===Silence Processing ====================================
+Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+[Succeeded]
+
+[Parameters Flush (no Buffer)]
+Info:  ===Parameters Flush (no Buffer) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (only numChannel==0)]
+Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+[Succeeded]
+
+[Parameters Flush 2 (no Buffer, no parameter change)]
+Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+[Succeeded]
+
+[Variable Block Size]
+Info:  ===Variable Block Size ====================================
+[Succeeded]
+
+[Process Format]
+Info:  ===Process Format ====================================
+Info:  ***Tested Sample Rates***
+Info:        22050 Hz - processed successfully!
+Info:        32000 Hz - processed successfully!
+Info:        44100 Hz - processed successfully!
+Info:        48000 Hz - processed successfully!
+Info:        88200 Hz - processed successfully!
+Info:        96000 Hz - processed successfully!
+Info:       192000 Hz - processed successfully!
+Info:       384000 Hz - processed successfully!
+Info:    1234.5678 Hz - processed successfully!
+Info:    12345.678 Hz - processed successfully!
+Info:    123456.78 Hz - processed successfully!
+Info:    1234567.8 Hz - processed successfully!
+[Succeeded]
+
+[Parameter Bypass persistence]
+Info:  ===Parameter Bypass persistence ====================================
+[Succeeded]
+
+[In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+[Succeeded]
+
+[In: Mono: 1 Channels, Out: Mono: 1 Channels]
+Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+[Succeeded]
+
+[Accuracy: Block, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+[Accuracy: Sample, 1 Parameters, Change every100 Samples]
+Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+[Succeeded]
+
+-------------------------------------------------------------
+Result: 47 tests passed, 0 tests failed
+-------------------------------------------------------------
+PASS 4/4

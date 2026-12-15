@@ -125,6 +125,20 @@ def source():
     return result
 
 
+VERIFICATION = {"host_tests.exe":"", "reference_tests.exe":"",
+                "moduleinfotool.exe":"tools", "validator.exe":"tools"}
+
+
+def executable(folder, name):
+    path = folder / name
+    # Ninja and multi-configuration generators use different layouts.
+    if not path.exists():
+        path = folder / "Release" / name
+    data = read(path)
+    check_binary(data, False)
+    return data
+
+
 def plugin_files(build, src):
     exe = read(build/BINARY)
     check_binary(exe, True)
@@ -135,16 +149,15 @@ def plugin_files(build, src):
     c, = info["Classes"]
     require(c["CID"] == CID and c["Name"] == "NeoVox Pro" and c["Version"] == info["Version"]
             and c["Category"] == "Audio Module Class", "Unexpected plugin identity")
-    benchmark = build/"neovox_benchmark.exe"
-    if not benchmark.exists():
-        benchmark = build/"Release"/benchmark.name
-    tool = read(benchmark)
-    check_binary(tool, False)
+    tool = executable(build, "neovox_benchmark.exe")
     require(weights in tool, "Benchmark is missing model resources")
     notices = read(build/"Packaging/ThirdPartyNotices.txt")
     files = {BINARY:exe, METADATA:metadata, NOTICES:notices,
              "Benchmark/neovox_benchmark.exe":tool,
-             "Benchmark/Run-Benchmark.cmd":src["Packaging/Run-Benchmark.cmd"]}
+             "Benchmark/Run-Benchmark.cmd":src["Packaging/Run-Benchmark.cmd"],
+             "Check-VST3.cmd":src["Packaging/Check-VST3.cmd"]}
+    for name, folder in VERIFICATION.items():
+        files["Verification/"+name] = executable(build/folder, name)
     for name in ROOT_DOCS:
         files[name] = src[name]
     for name, data in src.items():
@@ -168,7 +181,8 @@ def plugin_files(build, src):
         "name":"NeoVox Pro", "version":info["Version"], "arch":"Windows x86-64", "format":"VST3",
         "class_id":CID, "sdk":c["SDKVersion"], "plugin_sha256":digest(exe),
         "embedded_model_sha256":MODEL_SHA, "benchmark_sha256":digest(tool),
-        "installer_sha256":digest(installer), "factory_presets":len(presets)
+        "installer_sha256":digest(installer), "factory_presets":len(presets),
+        "verification_sha256":{name:digest(files["Verification/"+name]) for name in VERIFICATION}
     }, indent=2)+"\n").encode()
     return files, installer
 
