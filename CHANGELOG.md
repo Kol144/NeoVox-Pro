@@ -34,3 +34,4 @@
 * Voice Isolation estima la dirección a partir de las zonas del espectro con evidencia de voz. Retiene la posición de una fuente coherente, incluso cuando cambia de canal. Pruebas sobre mezclas con distintas panorámicas y acompañamientos estéreo reales.
 * DeBleed distingue el envío auxiliar de la estimación sin referencia. Balanced y Ultra reutilizan la evidencia vocal de la red. Eco y Live conservan la detección de instrumentos por variaciones de energía, armónicos y posición.
 * Se corrigió la selección espacial en pasajes armónicos con poca evidencia de habla. Los casos de canto sintetizado forman parte de los umbrales de regresión.
+* El texto de ayuda del analizador indica la media de potencias por canal. Las pruebas del editor capturan cinco pantallas en español e inglés con una entrada reproducible.

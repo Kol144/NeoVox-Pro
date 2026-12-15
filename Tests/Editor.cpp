@@ -205,7 +205,20 @@ void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio)
         check(finder->findParameter(46,27,tag)==S::kResultFalse,"unassigned logo");
         finder->release();
         ui.feed(audio,225);
-        ui.shot("simple");
+        auto bilingual=[&](const char* name) {
+            const auto before=host.state();
+            ui.shot(name);
+            auto display=before;
+            display.ui.language=1;
+            host.restore(display);
+            ui.paint();
+            auto translated=std::string(name)+"-es";
+            ui.shot(translated.c_str());
+            check(host.state().current()==before.current(),"translation must preserve settings");
+            host.restore(before);
+            ui.paint();
+        };
+        bilingual("simple");
         check(initial==host.state(),"drawing must not modify state");
         const int events=host.handler.started;
         ui.drag(108,561,108,523);
@@ -239,7 +252,7 @@ void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio)
         host.restore(initial);
         ui.click(146,103);
         check(host.state().ui.advanced==1 && host.state().current()==initial.current(),"advanced without sound changes");
-        ui.shot("advanced");
+        bilingual("advanced");
         ui.click(756,103);
         check(host.state().ui.view==1,"output history");
         ui.click(364,154);
@@ -247,10 +260,10 @@ void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio)
         ui.shot("input");
         ui.click(859,103);
         check(host.state().ui.view==2,"split");
-        ui.shot("split");
+        bilingual("split");
         ui.click(975,103);
         check(host.state().ui.view==3,"difference");
-        ui.shot("difference");
+        bilingual("difference");
         ui.click(640,103);
         ui.click(110,206);
         check(host.state().ui.selected==DeClip,"select stage");
@@ -277,7 +290,7 @@ void exercise(Host& host,const fs::path& folder,const std::vector<float>& audio)
         ui.click(307,104);
         ui.feed(audio,204);
         check(base==host.state(),"automatic analysis must wait for Apply");
-        ui.shot("suggestions");
+        bilingual("suggestions");
         ui.click(1060,343);
         check(host.state().current().active(DeHum),"apply recommendation");
         ui.click(749,36);

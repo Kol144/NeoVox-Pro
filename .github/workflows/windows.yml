@@ -64,6 +64,10 @@ jobs:
       - name: Render references from the actual VST3
         run: |
           $bin = 'build/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3'
+          python Tests/editor_signal.py Results/EditorInput.f32
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & build/Release/editor_tests.exe $bin build/captures Results/EditorInput.f32 --disposable-profile | Tee-Object -FilePath Results/Editor.log
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Tests/evaluation.py --factory build/Factory --out Results/Audio --wav --program build/Release/neovox_vst_render.exe $bin
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($script in @('denoise','scenes','repairs','recordings','stereo','spatial','bleed')) {

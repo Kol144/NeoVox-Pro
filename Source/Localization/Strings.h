@@ -57,7 +57,7 @@ inline constexpr Phrase simple{L"Simple",L"Sencillo"}, advanced{L"Advanced",L"Av
     graph{L"Curves",L"Curvas"}, singleInput{L"Input history",L"Historial de entrada"},
     singleOutput{L"Output history",L"Historial de salida"}, high{L"High",L"Alto"}, mid{L"Medium",L"Medio"},
     low{L"Low",L"Bajo"}, off{L"Off",L"Desactivado"}, now{L"Now",L"Ahora"},
-    analyzerTip{L"Aligned mono sum. Difference is input minus output.",L"Suma mono alineada. Diferencia entre la entrada y la salida."};
+    analyzerTip{L"Mean channel power. Difference is the aligned input minus the output.",L"Potencia media de canales. Diferencia es la entrada alineada menos la salida."};
 inline constexpr Phrase chain{L"Signal chain",L"Cadena de audio"}, drag{L"Drag to reorder. Click to edit.",L"Arrastra para reordenar. Pulsa para editar."},
     reset{L"Reset",L"Restablecer"}, resetOrder{L"Restore recommended order",L"Restablecer el orden recomendado"},
     resetBands{L"Reset all bands and crossovers",L"Restablecer bandas y cruces"},
