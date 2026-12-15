@@ -1,34 +1,44 @@
-# Matriz de verificación
+# Matriz de verificación · NeoVox Pro 0.9.1
 
-| N.º | Función | Estado | Fuentes y algoritmo | Evidencia y resultado | Pendiente o límite |
+**30 funciones con implementación y pruebas.** 28 verificadas en el alcance indicado y dos con implementación parcial. Verificada significa que se ejecutó el caso descrito en la compilación de referencia. Los ensayos de Windows corresponden al PE x64 ejecutado en Wine 10. Los de Linux usan el mismo motor y un componente sin editor. La prueba nativa de Windows 10/11, FL Studio, el i5-10400 y la escucha humana siguen pendientes para el producto completo.
+
+Los nombres de archivo sin prefijo se refieren a `Source/` y los ensayos a `Tests/`. Las cifras de mejora son diferencias de SI-SDR sobre la señal degradada. Los límites de una fila se suman a los generales. Las evidencias son [CTest de Windows](Documentation/Evidence/Windows-CTest.txt), [editor](Documentation/Evidence/Editor.txt), [audio del VST3](Documentation/Evidence/Windows-audio.csv), [registros adicionales](TEST_RESULTS.md) y [mediciones](PERFORMANCE.md).
+
+| Nº | Función | Estado | Implementación | Ensayo y resultado | Límite o siguiente prueba |
 |---|---|---|---|---|---|
-|1|Denoise|Verificada|Source/Neural, DSP/Modules/Denoise|Tests/Neural y denoise, mejora SI-SDR en 2 lecturas|Validación limitada en canto real|
-|2|DeReverb|Verificada|DSP/Modules/Room, predicción retardada|6 respuestas sintéticas, Tests/scenes.py|Faltan salas físicas|
-|3|Voice Isolation|Implementación parcial|DSP/Modules/Isolation, máscara híbrida|Habla y canto sintético sobre música|Canto real y solapamientos ambiguos|
-|4|Seis bandas|Verificada|Bands, partición espectral|Tests/Signal.cpp, Suma de solos en 16 configuraciones|Edición probada en host Win32 bajo Wine|
-|5|Cruces|Verificada|Bands y Parameters, bordes acotados|Tests/Signal.cpp, Mover cruce sobre 750 Hz, 90 dB|Edición probada en host Win32 bajo Wine|
-|6|Analizador FFT|Verificada|Analysis/Scope y GUI/Plots|FFT sincronizada en Tests/Analysis y captura del host y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|7|Espectrograma|Verificada|Analysis/Scope y GUI/Plots|Dos mapas sincronizados capturados y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|8|Dry/Wet|Verificada|Chain y Engine, mezcla alineada|Tests/Signal.cpp, Residuo máximo 1,8e-7|Edición probada en host Win32 bajo Wine|
-|9|Comparación A/B|Verificada|Presets/Edits y GUI/Layout|Pruebas de bancos sin la vista y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|10|Orden|Verificada|Chain y Parameters, permutación|Tests/Signal.cpp, 362880 órdenes y cadena inversa y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|11|Auto Analyze|Verificada|Analysis/Advisor y GUI/Review|Tests/Analysis y 4 s de señal patrón y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|12|Offline|Pendiente|—|—|Implementar y validar|
-|13|VST3|Implementación parcial|Source/Plugin, SDK 3.8.1|47/47 Linux y Windows bajo Wine|pluginval 8 bajo Wine. Falta prueba en FL Studio|
-|14|Eco|Pendiente|—|—|Implementar y validar|
-|15|Balanced|Pendiente|—|—|Implementar y validar|
-|16|Ultra|Pendiente|—|—|Implementar y validar|
-|17|Live|Pendiente|—|—|Implementar y validar|
-|18|Editor redimensionable|Verificada|GUI/WinView|Apertura al tamaño predeterminado bajo Wine y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|19|Presets|Implementación parcial|Presets y GUI/Library|16 presets y almacén con pruebas y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|20|Undo/Redo|Verificada|Presets/Edits|64 acciones manuales y pruebas de agrupación y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|21|Medidores|Implementación parcial|Performance/Telemetry y GUI/Layout|Captura de señales y medidores y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|22|Simple/Advanced|Verificada|GUI/Layout y Modules|Apertura y cambio a modo avanzado y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|23|Español e inglés|Verificada|Localization/Strings|Compilación Win32 y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
-|24|DeWind|Verificada|DSP/Modules/Air, energía y turbulencia|Tests/repairs.py, Viento sintetizado|Pendiente evaluación auditiva y grabaciones de campo|
-|25|DeHum|Verificada|DSP/Modules/Hum, rastreo I/Q y notch|Tests/repairs.py, 50/60, deriva y armónicos|Pendiente evaluación auditiva y grabaciones de campo|
-|26|DeClick|Verificada|DSP/Modules/Repair, detector de bordes y Hermite|Tests/repairs.py, Impulsos de 1–19 muestras|Pendiente evaluación auditiva y grabaciones de campo|
-|27|DeBreath|Implementación parcial|DSP/Modules/Air, planitud y duración|Tests/repairs.py, Inhalaciones sintéticas|Pendiente evaluación auditiva y grabaciones de campo|
-|28|DeBleed|Verificada|DSP/Modules/Bleed, coherencia o máscara|Tests/repairs.py, Batería, guitarra, bajo, música|Pendiente evaluación auditiva y grabaciones de campo|
-|29|DeClip|Verificada|DSP/Modules/Repair, curvatura y senoidal|Tests/repairs.py, Seis recortes digitales|Pendiente evaluación auditiva y grabaciones de campo|
-|30|Temas|Verificada|GUI/Design|5 paletas compiladas y Tests/Editor.cpp bajo Wine|Pendiente validación nativa y en FL Studio|
+| 1 | Denoise | Verificada | Neural/Dfn.cpp, Speech.cpp, FastMask.cpp y DSP/Modules/Denoise.cpp. Máscara y filtrado complejo, red causal en los modos rápidos. | Neural.cpp contra el oráculo, denoise.py y evaluation.py. 18 mezclas con mejoras de 5,89 a 14,93 dB. | Corpus pequeño. Ampliar idiomas, micrófonos y ruido de campo. |
+| 2 | DeReverb | Verificada | DSP/Modules/Room.cpp. Predictor retardado normalizado y control espectral de colas. | scenes.py y recordings.py. Reducción de 4,48 a 8,73 dB en seis salas simuladas y 2,13 a 6,08 dB con la IR de VOiCES. | IR medida corta a 8 kHz, queda energía reverberante. Medir más salas. |
+| 3 | Voice Isolation | Implementación parcial | DSP/Modules/Isolation.cpp. Máscara neuronal, periodicidad y dirección estéreo en 32 sectores. | Spatial.cpp, spatial.py, recordings.py y scenes.py. 36 escenas reales más cambio de lado. Canto sobre jazz en el VST3 +4,87 dB. | No hay un modelo de separación musical entrenado por pistas ni identificación de hablante. Probar más cantantes y mezclas comerciales autorizadas. |
+| 4 | Seis bandas | Verificada | DSP/Bands.cpp y Chain.cpp. Pesos complementarios sobre la corrección y audición en solo. | Signal.cpp. Suma de seis solos en cuatro modos y cuatro tasas. Editor.cpp verifica los controles. | Los tres tratamientos temporales no se enmascaran por banda. |
+| 5 | Cruces configurables | Verificada | Plugin/Parameters.cpp, DSP/Bands.cpp, GUI/Plots.cpp. Bordes ordenados, transición suave y límite por Nyquist. | Signal.cpp y Editor.cpp. Selectividad de 90,09 dB en el tono de prueba, arrastre y reinicio. | La resolución física depende de la ventana de procesamiento. |
+| 6 | Analizador FFT | Verificada | Analysis/Scope.cpp, GUI/Plots.cpp. Potencia media por canal, interpolación y máximos por intervalo. | Analysis.cpp y Editor.cpp. Entrada en contrafase a -7,959 dBFS, cuatro resoluciones y menús. | Los picos del gráfico dependen de la ventana. |
+| 7 | Espectrograma | Verificada | Analysis/Scope.cpp, GUI/Plots.cpp. Historial circular de entrada, salida y residuo complejo. | Analysis.cpp verifica pausa, sincronía y desbordamiento. Capturas Split y Difference en dos idiomas. | Historial volátil de hasta 24 s. |
+| 8 | Dry/Wet | Verificada | DSP/Chain.cpp y Engine.cpp. Mezcla paralela por etapa, ruta seca retardada y rampa global. | Signal.cpp y Realtime.cpp. Nueve residuos de mezcla de hasta 1,2 × 10^-7 en el registro Win64. | El nivel de salida actúa también sobre la rama seca con el efecto activo. |
+| 9 | A/B | Verificada | Presets/State.cpp, Edits.cpp, GUI/Layout.cpp. Dos bancos completos y compensación RMS. | Presets.cpp, Editor.cpp e Integration.cpp. Alternancia, copia, deshacer y reapertura correctas. | Igualar se limita a ±6 dB aprox. y no mide sonoridad LUFS. |
+| 10 | Orden editable | Verificada | Plugin/Parameters.cpp y GUI/Interaction.cpp. Orden codificado en una permutación y fijado por trama. | Core.cpp recorre 362.880 códigos. Signal.cpp, Editor.cpp y 12 renders de cuatro órdenes. | El mejor orden varía con la voz y los defectos. |
+| 11 | Autoanálisis | Verificada | Analysis/Advisor.cpp y GUI/Review.cpp. Perfil por percentiles, medidas de tono, transitorios, cola y confianza. | Analysis.cpp detectó 60,25 Hz, dos impulsos y dos recortes. Editor.cpp confirmó espera, aplicación y deshacer. | Estimaciones heurísticas de cuatro segundos. La confianza no es una probabilidad calibrada. |
+| 12 | Offline | Verificada | Neural/Model.cpp, Scripts/Model.cmake y Presets/Factory.cpp. Recursos integrados y procesamiento local. | 64 renders offline del VST3 equivalentes al motor. Traza Linux con cero llamadas de red en el caso medido. Se revisaron las DLL del PE. | Confirmar equipo Windows desconectado con el host real. |
+| 13 | VST3 | Verificada | Plugin/Plugin.cpp y Process.cpp con SDK 3.8.1. Componente combinado y bus auxiliar. | 47/47 Steinberg y pluginval 1.0.4 nivel 10 sobre el paquete extraído en Wine. Host reconoce 89 parámetros. | Pendientes escaneo y sesiones en DAW nativo. |
+| 14 | Eco | Verificada | DSP/Common.h y Neural/FastMask.cpp. Red causal y ventana de 768 o 1536 muestras. | Core.cpp, denoise.py y Timing.cpp. 16 o 17,41 ms. En las dos lecturas, SI-SDR final 5,34 a 5,47 dB. | No siempre fue más rápido que Live. Medir múltiples instancias en el i5. |
+| 15 | Balanced | Verificada | Neural/Speech.cpp y DSP/Engine.cpp. DFN3 compartido y trabajo por fases. | Neural.cpp, Scheduling.cpp, Integration.cpp. 2400 muestras a 48 kHz, 50 ms en las cuatro tasas. | Requiere compensación de retardo del host. |
+| 16 | Ultra | Verificada | Neural/Speech.cpp y DSP/Modules/Room.cpp. Dos predicciones en estéreo y más coeficientes de sala. | Neural.cpp, stereo.py y Timing.cpp. 14.430 comprobaciones de alineación y 18 mezclas estéreo, 50 ms. | Mayor consumo. Se observaron plazos excedidos con varias instancias. |
+| 17 | Live | Verificada | DSP/Common.h y Neural/FastMask.cpp. Ventana de 384 o 768 muestras. | Core.cpp, Integration.cpp y Timing.cpp. 8,00 a 8,71 ms algorítmicos. | La latencia de monitorización incluye el DAW y la interfaz. |
+| 18 | Interfaz redimensionable | Verificada | GUI/WinView.cpp, Panel.cpp y Layout.cpp. IPlugViewContentScaleSupport y límites de proporción. | Editor.cpp. Tamaño mínimo, 1160 × 754, 1380 × 740, 150 % y reapertura. | Probar cambios de monitor y escalados mixtos en Windows. |
+| 19 | Presets | Verificada | Presets/Factory.cpp, Files.cpp y GUI/Library.cpp. 16 integrados, archivos NVX1 validados. | Presets.cpp, LibraryUI.h y evaluation.py. 16/16 renders, diálogos de guardar, renombrar, duplicar, exportar, importar y eliminar correctos. | Biblioteca de 256 entradas. Compatibilidad actual con v1. |
+| 20 | Undo/Redo | Verificada | Presets/Edits.cpp e Interaction.cpp. Gestos agrupados y cambios manuales acotados. | Presets.cpp y Editor.cpp. Se revirtió un arrastre, copia, preset y sugerencias. Parameters.cpp comprueba automatización concurrente. | Historial de 64 operaciones de sonido por editor. Archivos aparte. |
+| 21 | DSP, RAM y latencia | Verificada | Performance/Telemetry.h y GUI/Layout.cpp. Cronómetro por bloque, memoria del proceso, almacenamiento del motor y PDC. | Realtime.cpp y Timing.cpp. Se comprobaron métricas finitas y bloques variables. Capturas con 2400 muestras a 48 kHz. | El porcentaje representa tiempo de bloque. La RAM de proceso incluye al host. |
+| 22 | Sencillo y Avanzado | Verificada | GUI/Layout.cpp y Modules.cpp. Dos presentaciones de la misma sesión. | Editor.cpp compara los parámetros antes y después y captura ambos diseños. | La vista avanzada permite editar el resto de los módulos. |
+| 23 | Español e inglés | Verificada | Localization/Strings.h y GUI/Menus.cpp. Catálogo compartido y cambio en vivo. | Editor.cpp, cinco pares de capturas y dos manuales PDF de 12 páginas. | Los nombres de fábrica, del producto y de los parámetros del host se mantienen estables. |
+| 24 | DeWind | Verificada | DSP/Modules/Air.cpp. Turbulencia, energía grave, actividad lateral y protección armónica. | repairs.py, recordings.py y evaluation.py. Canto con ráfaga simulada +10,24 dB en Windows. | Verificar viento real y voces graves con varios micrófonos. |
+| 25 | DeHum | Verificada | DSP/Modules/Hum.cpp. Seguimiento I/Q y banco de filtros de rechazo estrecho. | Core.cpp. 50 y 60 Hz, deriva a 50,4 y 59,6, canal derecho y contrafase. Lectura con armónicos +10,24 dB. | El seguimiento automático se concentra en la red. Una nota coincidente puede verse afectada. |
+| 26 | DeClick | Verificada | DSP/Modules/Repair.cpp. Detección de flancos y reconstrucción de Hermite. | repairs.py y evaluation.py. Impulsos digitales añadidos a habla +34,19 dB. | Longitud máxima configurada 3 ms, limitada también por el contexto local. Falta un corpus de clics bucales. |
+| 27 | DeBreath | Implementación parcial | DSP/Modules/Air.cpp. Planitud espectral, periodicidad, duración y envolvente de atenuación. | repairs.py y recordings.py. Inhalación sintética atenuada 16,89 dB en el segmento de medida. Inserción sobre canto real +10,01 dB en el VST3. | Falta una referencia de respiraciones espontáneas con marcas humanas para medir falsas detecciones en consonantes. |
+| 28 | DeBleed | Verificada | DSP/Modules/Bleed.cpp. Covarianza compleja regularizada con referencia o estimación de filtraciones sin ella. | Reference.cpp, bleed.py. 20 rutas en 32/64 bits. Con referencia 17,52 a 23,86 dB de reducción del residuo de esa prueba. 15 mezclas adicionales. | Sin referencia, las voces superpuestas son ambiguas. Verificar el enrutamiento del sidechain en FL Studio. |
+| 29 | DeClip | Verificada | DSP/Modules/Repair.cpp. Mesetas, predicción de curvatura, interpolación y reserva de nivel. | repairs.py y evaluation.py. Seis casos de recorte y caso VST3 +4,86 dB con pico inferior a 1. | Estimación de recorte digital. No recupera muestras originales exactas ni corrige toda saturación analógica. |
+| 30 | Cinco temas | Verificada | GUI/Design.cpp, Menus.cpp y Presets/Files.cpp. Paletas y preferencias locales. | Editor.cpp. Neo Dark, Midnight, Violet, Graphite y Light capturados, sin modificar los bancos. | Probar legibilidad y alto contraste en más pantallas. |
+
+## Pendientes que afectan a la aceptación
+
+- **Bloqueada en este entorno.** Prueba en Windows 10 y 11 físicos, FL Studio y equipo i5-10400.
+- **Pendiente.** Escucha humana comparada, corpus adicional de canto y respiración, validación de la ruta MSVC y del workflow manual.
+- **Seguimiento.** Ver [límites](KNOWN_ISSUES.md), [plan de continuidad](ROADMAP.md) y [estado local](PROJECT_STATE.md).
