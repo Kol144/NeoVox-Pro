@@ -35,3 +35,4 @@
 * DeBleed distingue el envío auxiliar de la estimación sin referencia. Balanced y Ultra reutilizan la evidencia vocal de la red. Eco y Live conservan la detección de instrumentos por variaciones de energía, armónicos y posición.
 * Se corrigió la selección espacial en pasajes armónicos con poca evidencia de habla. Los casos de canto sintetizado forman parte de los umbrales de regresión.
 * El texto de ayuda del analizador indica la media de potencias por canal. Las pruebas del editor capturan cinco pantallas en español e inglés con una entrada reproducible.
+* Manuales ES y EN con 12 páginas, capturas del producto y secciones de instalación, escucha, señales de referencia y diagnóstico.

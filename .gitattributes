@@ -7,3 +7,4 @@
 *.wav binary
 *.nvx binary
 ThirdParty/Licenses/*.txt -text
+*.pdf binary

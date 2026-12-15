@@ -24,3 +24,4 @@ Se incluyen además los textos de las licencias [CC BY 3.0](ThirdParty/Licenses/
 ### Generador del descriptor
 
 Las herramientas de validación del SDK incorporan [sheredom/json.h](https://github.com/sheredom/json.h) en dominio público, con [declaración Unlicense](ThirdParty/Licenses/sheredom-json.txt) incluida en la instantánea. El editor y el motor de audio no usan ese lector.
+ReportLab 4.4.9 (BSD), Pillow y PyMuPDF 1.26.6 (AGPL, comprobación externa) se utilizaron como herramientas de documentación. Los PDF usan las fuentes base de PDF y capturas del editor propio. No se incluyen las bibliotecas de dichas herramientas. Los paquetes Python para análisis de audio se detallan en Tests/windows-py312.txt. No se enlazan con el VST3.
