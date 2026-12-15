@@ -32,3 +32,4 @@
 ## 0.9.1 · revisión de la imagen estéreo
 
 * Voice Isolation estima la dirección a partir de las zonas del espectro con evidencia de voz. Retiene la posición de una fuente coherente, incluso cuando cambia de canal. Pruebas sobre mezclas con distintas panorámicas y acompañamientos estéreo reales.
+* DeBleed distingue el envío auxiliar de la estimación sin referencia. Balanced y Ultra reutilizan la evidencia vocal de la red. Eco y Live conservan la detección de instrumentos por variaciones de energía, armónicos y posición.

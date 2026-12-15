@@ -17,7 +17,7 @@ void Bleed::forgetReference() noexcept {
     refCross_.fill({});
 }
 void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settings& s,
-                    const Bands& bands,const Pitch& pitch) noexcept {
+                    const Bands& bands,const Pitch& pitch,const Speech& net) noexcept {
     float refEnergy=0,energy=0,flux=0;
     for(int k=0;k<g.bins();++k) {
         const float p=std::norm(x[0][k])+(g.channels==2?std::norm(x[1][k]):0.f);
@@ -33,6 +33,9 @@ void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settin
     const float sensitivity=s.get(DeBleed,Sensitivity)*.01f;
     const float preserve=s.get(DeBleed,Preserve)*.01f;
     const float amount=s.mix(DeBleed);
+    const bool guided=g.deep() && !referenceFrames_ && net.ready();
+    // Reduce repeated suppression when another stage has the same guide.
+    const float shared=std::max(s.mix(Denoise),s.mix(Isolation));
     const Envelope bed(g.hopMs(),360.f,145.f),smooth(g.hopMs(),13.f,5.f);
     const float adaptation=1-std::exp(-g.hopMs()/(180.f-95*sensitivity));
     const float eps=std::max(1.e-11f,energy*1.e-9f);
@@ -48,6 +51,15 @@ void Bleed::process(Spectra& x,const Spectra& ref,const Geometry& g,const Settin
         const float offCentre=g.channels==2?bound(.5f*std::norm(x[0][k]-x[1][k])/(p+eps)):0;
         float bleed=bound(.31f*steady+.72f*transient+.5f*bass+.7f*offCentre);
         bleed*=1-vocalProtect;
+        if(guided) {
+            // A harmonic instrument can have a strong pitch prior even
+            // when the network finds little evidence of a vocal. Weigh
+            // that evidence together with persistence and onset cues.
+            const float nonVocal=1-smoothStep((std::abs(net.gains[k])-.06f)/.8f);
+            const float instrument=bound(.53f+.38f*steady+.31f*transient+.18f*bass+.28f*offCentre);
+            const float candidate=nonVocal*instrument*(1-.39f*vocalProtect);
+            bleed=mix(bleed,candidate,.78f-.41f*shared);
+        }
         const float keep=1-bound(bleed*(.46f+.66f*sensitivity));
         prior_[k]=first_?keep:smooth(prior_[k],keep);
 

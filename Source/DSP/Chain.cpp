@@ -61,7 +61,18 @@ bool ChainProcessor::inferencePhase(int phase,const Geometry& g,const Settings& 
     if(phase==0) {
         bool band=false;
         for(int i=0;i<6;++i) band|=s[BandEnabled+i]>.5f && s[BandDepth+i]>0;
-        if(!band || (s.mix(Denoise)<=0 && s.mix(Isolation)<=0)) {
+        bool needPrediction=s.mix(Denoise)>0 || s.mix(Isolation)>0;
+        if(g.deep() && !needPrediction && band && s.mix(DeBleed)>0) {
+            // DeBleed's blind path uses the shared prediction. An audible
+            // auxiliary signal takes precedence and needs no neural pass.
+            const int pos=g.length;
+            auto silent=[&](int ch) {
+                const auto* ref=past[ch].data()+pos;
+                return std::none_of(ref,ref+g.length,[](float v){return v!=0.f;});
+            };
+            needPrediction=silent(2) && silent(3);
+        }
+        if(!band || !needPrediction) {
             speech_.suspend();
             t.voice.store(0,std::memory_order_relaxed);
             return false;
@@ -94,7 +105,8 @@ void ChainProcessor::begin(Stereo& x,const Geometry& g,const Settings& s,Telemet
         bands_.energy(spectrum_,g,original_);
         spectral_=false;
     }
-    const bool needNet=bands_.active && (s.mix(Denoise)>0 || s.mix(Isolation)>0);
+    const bool needNet=bands_.active && (s.mix(Denoise)>0 || s.mix(Isolation)>0 ||
+                                           (g.deep() && s.mix(DeBleed)>0));
     if(!g.deep()) inferencePhase(0,g,s,window,history,t);
     else if(!needNet) { speech_.suspend(); t.voice.store(0,std::memory_order_relaxed); }
     if(!speech_.ready() || !s.mix(Denoise)) denoiser_.reset();
@@ -152,7 +164,7 @@ void ChainProcessor::group(int index,Stereo& x,const Geometry& g,Telemetry& t,co
             case Isolation: isolation_.process(spectrum_,g,full,bands_,speech_,pitch_); break;
             case DeWind: wind_.process(spectrum_,g,full,bands_,pitch_); break;
             case DeBreath: breath_.process(spectrum_,g,full,bands_,pitch_); break;
-            case DeBleed: bleed_.process(spectrum_,guide_,g,full,bands_,pitch_); break;
+            case DeBleed: bleed_.process(spectrum_,guide_,g,full,bands_,pitch_,speech_); break;
             case moduleCount: break;
         }
         // A module's wet amount blends its complete result. Changing the

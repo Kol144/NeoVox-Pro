@@ -127,6 +127,41 @@ void coldStart(Engine& e) {
     std::printf("Maximum error before neural lookahead available %.8f.\n",worst);
     REQUIRE(worst<2.e-6f);
 }
+void inferenceSharing(Engine& e) {
+    // DeBleed can use a correlated auxiliary feed instead of the neural
+    // prior. Running three clients together must still advance one model.
+    std::array<float,256> x{},dst{},ref{};
+    const float* src[]={x.data()};
+    float* out[]={dst.data()};
+    for(int q=0;q<4;++q) {
+        uint32_t expected=0;
+        for(int route=0;route<6;++route) {
+            Settings s;
+            s.set(Profile,float(q));
+            s.set(Denoise,Enabled,route==0 || route==1);
+            s.set(Isolation,Enabled,route==1);
+            s.set(DeBleed,Enabled,route!=0);
+            s.set(DeBleed,Bypass,route==5);
+            e.prepare(48000,1,s.quality());
+            for(int block=0;block<40;++block) {
+                for(int i=0;i<256;++i) {
+                    const double t=(block*256+i)*(2*std::numbers::pi/48000);
+                    x[i]=float(.1*std::sin(190*t));
+                    ref[i]=float(.04*std::sin(355*t));
+                }
+                watching=true;
+                e.process<float>(src,out,256,s,route==3?ref.data():nullptr,route==4?ref.data():nullptr);
+                watching=false;
+                for(float a:dst) REQUIRE(std::isfinite(a));
+            }
+            const auto passes=e.meters.neuralFrames.load();
+            if(route==0) expected=passes;
+            const bool neural=route<2 || (route==2 && e.geometry().deep());
+            REQUIRE(expected>0 && passes==(neural?expected:0));
+        }
+    }
+    std::puts("24 neural routing cases, shared inference and auxiliary bypass verified.");
+}
 void randomBlocks(Engine& e,int rounds) {
     std::mt19937 rng(173104);
     std::uniform_real_distribution<float> noise(-.1f,.1f);
@@ -189,6 +224,7 @@ int main(int argc,char** argv) {
     REQUIRE(modelData() && modelBytes()==8537632);
     transitions(*engine);
     coldStart(*engine);
+    inferenceSharing(*engine);
     int rounds=argc==2?std::clamp(std::atoi(argv[1]),32,100000):32;
     randomBlocks(*engine,rounds);
     REQUIRE(!allocations && !deallocations);

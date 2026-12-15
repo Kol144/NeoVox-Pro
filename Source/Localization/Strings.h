@@ -21,8 +21,8 @@ inline constexpr Phrase purpose[]={
     {L"Detect bursts of microphone turbulence.",L"Detecta ráfagas turbulentas en el micrófono."},
     {L"Estimate noise with a neural mask.",L"Estima el ruido mediante una máscara neuronal."},
     {L"Estimate room tails with delayed prediction.",L"Estima las colas de sala mediante predicción retardada."},
-    {L"Emphasize harmonic voice and the stereo center.",L"Destaca la voz armónica y el centro estéreo."},
-    {L"Reduce spill. Route a correlated source to the auxiliary input for cancellation.",L"Reduce filtraciones. Envía la fuente correlacionada a la entrada auxiliar para cancelarla."},
+    {L"Follow vocal harmonics and their stereo position.",L"Sigue los armónicos de la voz y su posición estéreo."},
+    {L"Reduce spill using vocal cues. Send an instrument to the auxiliary input for adaptive cancellation.",L"Reduce filtraciones con pistas vocales. Envía el instrumento a la entrada auxiliar para la cancelación adaptativa."},
     {L"Attenuate sustained breath-like sounds.",L"Atenúa sonidos sostenidos parecidos a la respiración."}
 };
 inline constexpr Phrase parameters[]={

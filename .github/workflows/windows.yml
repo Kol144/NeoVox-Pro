@@ -66,7 +66,7 @@ jobs:
           $bin = 'build/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3'
           python Tests/evaluation.py --factory build/Factory --out Results/Audio --wav --program build/Release/neovox_vst_render.exe $bin
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          foreach ($script in @('denoise','scenes','repairs','recordings','stereo','spatial')) {
+          foreach ($script in @('denoise','scenes','repairs','recordings','stereo','spatial','bleed')) {
             python "Tests/$script.py" build/Release/neovox_render.exe | Tee-Object -FilePath "Results/$script.log"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }

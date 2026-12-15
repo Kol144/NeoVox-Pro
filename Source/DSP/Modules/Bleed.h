@@ -12,6 +12,6 @@ class Bleed {
     void forgetReference() noexcept;
 public:
     void reset() noexcept;
-    void process(Spectra&,const Spectra& ref,const Geometry&,const Settings&,const Bands&,const Pitch&) noexcept;
+    void process(Spectra&,const Spectra& ref,const Geometry&,const Settings&,const Bands&,const Pitch&,const Speech&) noexcept;
 };
 } // namespace nv
