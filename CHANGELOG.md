@@ -1,6 +1,6 @@
 # Historial de NeoVox Pro
 
-## En desarrollo
+## 0.9.0 · primera candidata interna
 
 * 2026-12-13. Repositorio y registro de verificación iniciales.
 * Se fija VST3 3.8.1 con su validador. Pruebas iniciales de tres modelos y una ablación sobre dos voces y una mezcla musical.
@@ -29,6 +29,7 @@
 * La biblioteca comprueba también alias de dispositivos de Windows y limita la creación a los 256 nombres que caben en el menú.
 * Se añaden los datos de versión del PE y un instalador Windows x64 opcional en español o inglés. Verifica los tres recursos contra SHA-256, comprueba los datos escritos y publica una carpeta nueva sin sobrescribir instalaciones.
 * Empaquetador determinista y verificador local de distribuciones. Flujo manual de Windows x64 con dependencias de desarrollo por hash, pruebas de audio, relectura, instalación temporal y validación del plugin extraído.
+
 ## 0.9.1 · revisión de la imagen estéreo
 
 * Voice Isolation estima la dirección a partir de las zonas del espectro con evidencia de voz. Retiene la posición de una fuente coherente, incluso cuando cambia de canal. Pruebas sobre mezclas con distintas panorámicas y acompañamientos estéreo reales.
@@ -38,3 +39,4 @@
 * Manuales ES y EN con 12 páginas, capturas del producto y secciones de instalación, escucha, señales de referencia y diagnóstico.
 * El auditor verifica las rutas de archivos en Windows, la coherencia de los campos de los presets, la integridad de ambos PDF y la alineación de los 105 WAV extraídos de su ZIP.
 * El ZIP de Windows incluye Check-VST3.cmd. Ejecuta las pruebas de audio, estado, referencia y metadatos sobre la carpeta extraída y guarda un informe local sin instalar herramientas.
+* Se registran dos series de rendimiento con las cuatro calidades y 1120 configuraciones por barrido completo. La ficha de entrega separa la validación con Wine de la pendiente en Windows nativo.

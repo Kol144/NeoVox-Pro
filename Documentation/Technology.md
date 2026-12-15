@@ -18,7 +18,7 @@ CMake y Ninja compilan la base con GCC y MinGW sin bajar dependencias. También 
 
 ## Comparativa reproducible de ruido
 
-Véanse [ModelComparison.csv](ModelComparison.csv), [registro](../MODEL_REGISTRY.md) y [programa](../Benchmarks/compare_models.py). Ocho segundos por caso, mono a 48 kHz, ruido gaussiano filtrado con polo 0,82, misma semilla 907 y potencia de ruido igual a la señal. SI-SDR en dB y STOI para las dos lecturas de LibriSpeech. La tercera fuente es una canción mezclada con instrumentos. Su referencia es la mezcla completa, por lo que eliminar el acompañamiento cuenta como error y STOI no mide su calidad musical. La comparación de tiempo incluye el preprocesado Python pero excluye la carga. No es un benchmark de callback.
+Véanse [ModelComparison.csv](ModelComparison.csv), [registro](../MODEL_REGISTRY.md) y `Benchmarks/compare_models.py` del ZIP de fuentes. Ocho segundos por caso, mono a 48 kHz, ruido gaussiano filtrado con polo 0,82, misma semilla 907 y potencia de ruido igual a la señal. SI-SDR en dB y STOI para las dos lecturas de LibriSpeech. La tercera fuente es una canción mezclada con instrumentos. Su referencia es la mezcla completa, por lo que eliminar el acompañamiento cuenta como error y STOI no mide su calidad musical. La comparación de tiempo incluye el preprocesado Python pero excluye la carga. No es un benchmark de callback.
 
 | Candidato | SI-SDR lectura 1 / 2 | STOI 1 / 2 | SI-SDR canción |
 |---|---:|---:|---:|
