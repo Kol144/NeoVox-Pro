@@ -1,0 +1,4 @@
+20 suspend/resume cases. Largest sample step 0.0057719. Aligned dry residual 0.000000030.
+Maximum error before neural lookahead available 0.00000003.
+24 neural routing cases, shared inference and auxiliary bypass verified.
+366000 variable blocks, 114939410 samples, 1877.69 audio seconds, peak 0.160204. C++ new/delete 0/0.

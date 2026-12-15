@@ -15,7 +15,7 @@
 | Integración sobre el módulo del ZIP en una ruta con espacios | Estado, automatización, buses, audio y PDC correctos | [Windows-Host](Documentation/Evidence/Windows-Host.txt) |
 | Interacción del editor en perfil desechable | Gestos, ajustes, menús y diálogos correctos | [Editor](Documentation/Evidence/Editor.txt) |
 | Núcleo Linux con ASan, LSan y UBSan | 11/11, sin diagnóstico de sanitizador | [Sanitizers](Documentation/Evidence/Sanitizers.txt) |
-| Proceso prolongado | 366.000 bloques y 1877,69 segundos de señal | [Realtime](Documentation/Evidence/Realtime.txt) |
+| Proceso prolongado de ambos motores | 366.000 bloques y 1877,69 segundos de señal por plataforma | [Linux](Documentation/Evidence/Realtime.txt) · [Windows en Wine](Documentation/Evidence/Windows-Realtime.txt) |
 | Instalador x64 en directorio temporal | Código 0. Copia, detección de destino ocupado y verificación de archivo alterado | [Installer](Documentation/Evidence/Installer.txt) |
 | Reconstrucción desde ZIP de fuentes en ruta limpia | Módulo idéntico byte a byte con MinGW-w64 | [Clean-build](Documentation/Evidence/Clean-build.txt) |
 | Pruebas del verificador de distribución | 4/4. Rutas, inventario, campos de preset y PCM24 | [Packaging](Documentation/Evidence/Packaging.txt) |
@@ -81,4 +81,5 @@ El [registro del runtime](Documentation/Evidence/Runtime.txt) identifica las DLL
 Cppcheck 2.17.1 en modo exhaustivo, perfil Win64 y categorías warning, performance y portability no señaló código propio. Se conservan 57 avisos de cabeceras del SDK, 56 de miembros heredados repetidos e ID estáticos y uno del contador de referencias al asignar FObject. No se modificó el SDK para silenciarlos. El flujo manual pasó actionlint 1.7.12. No se ejecutó en GitHub. Este control no equivale a una auditoría de seguridad independiente.
 
 Los comandos figuran en [Build.md](Documentation/Build.md). Las mediciones por modo se publican en [PERFORMANCE.md](PERFORMANCE.md). La escucha crítica con grabaciones nuevas continúa pendiente.
+
 La comprobación autónoma `Check-VST3.cmd` terminó **PASS 4/4** en la extracción de ensayo bajo Wine. El registro reproducible está en [Windows-Check](Documentation/Evidence/Windows-Check.txt). El informe contiene las mismas baterías de host, bus auxiliar y validador que se ejecutaron por separado.
