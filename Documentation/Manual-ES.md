@@ -108,7 +108,7 @@ Combina evidencia neuronal, armónicos y dirección estéreo. La sensibilidad ca
 
 **Viento · DeWind.** Detecta turbulencias de baja frecuencia y ajusta la atenuación dinámicamente. Aumenta la sensibilidad en ráfagas. Sube Conservar graves para proteger voces profundas y revisa las oclusivas.
 
-**Respiraciones · DeBreath.** Identifica tramos sostenidos con ruido y poca evidencia tonal. El ataque admite de 5 a 170 ms y la recuperación de 15 a 500 ms. Prueba con intensidad baja y compara inhalaciones, eses y efes. Es posible confundir una consonante sin tono con aire.
+**Respiraciones · DeBreath.** Busca subidas de aire sobre el fondo de las pausas. Compara con una frase anterior. Prueba con intensidad baja y escucha las eses, efes y entradas suaves. Si se atenúan palabras, baja la sensibilidad. Ataque de 5 a 170 ms y recuperación de 15 a 500 ms.
 
 **Filtraciones · DeBleed.** Sin referencia estima batería, graves y fondo persistente. En Balanced y Ultra también utiliza evidencia neuronal. Para cancelar un instrumento concreto, activa el bus auxiliar VST3 del efecto y envía la pista del instrumento de forma sincronizada, sin devolverle la salida del plugin. Admite una o dos entradas auxiliares de audio.
 

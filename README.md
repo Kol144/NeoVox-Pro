@@ -1,4 +1,4 @@
-# NeoVox Pro 0.9.1
+# NeoVox Pro 0.9.2
 
 **Procesador de restauración vocal VST3 · Windows x64 · Versión de evaluación**
 
@@ -33,7 +33,7 @@ To check the unpacked copy on Windows, run **Check-VST3.cmd** in the extracted f
 
 * [Manual en texto](Documentation/Manual-ES.md) y [English text edition](Documentation/Manual-EN.md).
 * [Construcción y reproducción](Documentation/Build.md), [arquitectura](ARCHITECTURE.md) y [decisiones](DECISIONS.md).
-* [Pruebas](TEST_RESULTS.md), [rendimiento](PERFORMANCE.md), [límites](KNOWN_ISSUES.md) y [cambios](CHANGELOG.md).
+* [Pruebas](TEST_RESULTS.md), [respiraciones naturales](Documentation/SpeechEvaluation.md), [rendimiento](PERFORMANCE.md), [límites](KNOWN_ISSUES.md) y [cambios](CHANGELOG.md).
 * [Modelos](MODEL_REGISTRY.md), [créditos y licencias](THIRD_PARTY_LICENSES.md) y [atribución de audio](Tests/Audio/ATTRIBUTION.txt).
 
 Los archivos de distribución, fuentes y muestras se entregan por separado y llevan inventarios SHA-256. Los derechos y condiciones de terceros se detallan en el inventario. Esta entrega no establece una licencia pública para el código propio ni supone afiliación con proveedores de plugins o DAW.

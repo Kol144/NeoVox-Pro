@@ -108,7 +108,7 @@ The algorithm combines neural evidence, harmonics and stereo direction. Sensitiv
 
 **DeWind.** Detects low-frequency bursts and varies attenuation dynamically. Increase sensitivity for gusts. Increase bass preservation for low voices and check plosive consonants.
 
-**DeBreath.** Looks for sustained, noisy, weakly pitched passages. Set attack between 5 and 170 ms and release between 15 and 500 ms. Start gently and compare breaths with s and f sounds. Some unvoiced consonants can look like breath to the detector.
+**DeBreath.** Detects a rise in breath noise above the background in a pause. Play a phrase first. Start gently and listen for soft onsets, s and f sounds. Reduce sensitivity if words lose level. Attack spans 5 to 170 ms and release spans 15 to 500 ms.
 
 **DeBleed.** Without a reference, it estimates percussion, bass and persistent background sounds. Balanced and Ultra also use neural evidence. To reduce a specific instrument, enable the effect's VST3 auxiliary bus and send the synchronized instrument track to it. Avoid routing the plugin output back to that input. The reference may be mono or stereo.
 

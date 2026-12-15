@@ -24,7 +24,7 @@
 | `Models/dfn3.f32` | `ea48a93a6522b940d5568b565af78d4922d1ba64ff4e30194d04532d0ea76f9e` |
 | `Models/FastWeights.h` | `eca2cd1956493caca5519ce687bcc41499edc516c0fa5a2169f186623a722367` |
 
-El binario enlaza las bibliotecas de ejecución C++ y MinGW estáticamente. Su [tabla de importaciones](Evidence/Runtime.txt) contiene las DLL de Windows COMCTL32, comdlg32, GDI32, KERNEL32, msvcrt, ole32, SHELL32 y USER32. Los dos conjuntos de pesos están en el módulo. El diagnóstico puede ejecutarse desde el ZIP extraído, sin instalar herramientas. Los hashes concretos de cada compilación figuran en `Build.json` dentro del ZIP de Windows. Los valores de la tabla identifican la entrega local MinGW del 15 de diciembre.
+El binario enlaza las bibliotecas de ejecución C++ y MinGW estáticamente. Su [tabla de importaciones](Evidence/Runtime.txt) contiene las DLL de Windows COMCTL32, comdlg32, GDI32, KERNEL32, msvcrt, ole32, SHELL32 y USER32. Los dos conjuntos de pesos están en el módulo. El diagnóstico puede ejecutarse desde el ZIP extraído, sin instalar herramientas. Los hashes concretos de cada compilación figuran en `Build.json` dentro del ZIP de Windows. Los valores de la tabla identifican la entrega MinGW del 15 de diciembre.
 
 ## Verificación
 
@@ -35,4 +35,4 @@ El binario enlaza las bibliotecas de ejecución C++ y MinGW estáticamente. Su [
 
 [Reproducir la construcción](Build.md) · [Pruebas](../TEST_RESULTS.md) · [Informe de entrega](FinalReport.md)
 
-La ruta Windows con Visual Studio 2022 está preparada en el código. Permanece pendiente ejecutar MSVC en Windows nativo. La acción manual de GitHub no se ha disparado ni se ha publicado ningún archivo.
+La ruta Windows con Visual Studio 2022 está preparada en el código. Permanece pendiente ejecutar MSVC en Windows nativo. El código se entrega en GitHub. El flujo manual no se ha ejecutado.

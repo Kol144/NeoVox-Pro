@@ -1,4 +1,4 @@
-# Construir y comprobar NeoVox Pro 0.9.1
+# Construir y comprobar NeoVox Pro 0.9.2
 
 El árbol de fuentes contiene el SDK reducido, las matrices, los dos juegos de coeficientes y los datos de pruebas con sus avisos. Descomprime en una carpeta nueva. Ejecuta las órdenes desde su raíz. Para compilar el VST3 bastan el compilador C++20, CMake 3.25 o posterior, los recursos de Windows y un generador compatible. CMake valida los hashes del SDK y de los modelos antes de compilar. El plugin usa solo las bibliotecas del sistema en ejecución.
 
@@ -82,6 +82,8 @@ En Windows sustituye el programa de render por `build/Release/neovox_vst_render.
 El empaquetado usa la lista de fuentes registradas en Git o `SOURCE_FILES.txt` al extraer el ZIP de código. Conserva saltos de línea y ficheros binarios. Los archivos ZIP usan orden y fecha internos fijos. Distintas herramientas o versiones de zlib pueden cambiar los hashes de archivo. El inventario `Build.json` identifica los ejecutables concretos. Los ensayos de una compilación diferente deben conservarse por separado.
 
 Los manuales PDF se incluyen ya generados. Para regenerarlos a partir de los Markdown y las capturas, ejecuta `python3 Scripts/manual.py` en desarrollo con ReportLab 4.4.9 y Pillow. No se requiere para compilar ni para usar el plugin.
+
+La [evaluación de respiraciones naturales](SpeechEvaluation.md) utiliza un corpus independiente y optativo. Solo la preparación con `--fetch` obtiene esos archivos de investigación. CTest cubre las escenas sintéticas sin descargas.
 
 ## Validación de una copia extraída
 

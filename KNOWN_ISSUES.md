@@ -1,16 +1,16 @@
-# Límites conocidos · 0.9.1
+# Límites conocidos · 0.9.2
 
 ## Antes de usar en producción
 
 - **Windows y DAW.** El PE32+ x64 se ejecutó en Wine 10 con un host de integración, Steinberg validator y pluginval. Falta una sesión nativa con Windows 10 y 11, FL Studio y otro DAW VST3. Los comportamientos de escaneo por usuario, asignación de sidechain, DPI entre monitores, reapertura del proyecto y compensación de retardo de esos hosts no se han certificado.
 - **Rendimiento.** Se midieron plazos excedidos en la máquina virtual, concentrados en 64 y 128 muestras en la segunda ronda. Cuatro recorridos Ultra en serie no mantuvieron el plazo de forma fiable. No hay evidencia en un i5-10400 ni de monitorización física a menos de 10 ms. [Datos y comandos](PERFORMANCE.md).
-- **Firma y distribución.** El módulo, las herramientas y el instalador no llevan Authenticode. El SHA-256 comprueba integridad frente al inventario facilitado y no certifica por sí solo la identidad del editor. No se realizó una publicación ni se ejecutó GitHub Actions. La compilación MSVC queda pendiente.
+- **Firma y distribución.** El módulo, las herramientas y el instalador no llevan Authenticode. El SHA-256 comprueba integridad frente al inventario facilitado y no certifica por sí solo la identidad del editor. El código fuente se entrega mediante GitHub. No se ejecutó GitHub Actions. La compilación MSVC queda pendiente.
 - **Alcance de seguridad.** Los sanitizadores cubrieron el núcleo Linux. No se instrumentó el DAW, el código Win32 ni todas las dependencias externas. Cppcheck mostró 57 avisos en cabeceras del SDK. No existe una auditoría independiente del producto ni una certificación de ausencia de vulnerabilidades.
 
 ## Límites de audio
 
 - **Separación.** Voice Isolation combina estimaciones de habla, tono y posición. El canto muy sostenido, un instrumento afinado en la misma región o dos voces superpuestas pueden provocar transferencia o pérdida de contenido. No identifica al cantante ni proporciona stems independientes. Una referencia correlacionada y sincronizada mejora DeBleed. La presencia de voz en esa referencia puede cancelarla.
-- **Respiraciones.** Los ensayos insertan eventos de respiración conocidos sobre grabaciones de voz y canto. Aún no se ha medido sensibilidad y tasa de falsos positivos en inhalaciones espontáneas con marcas humanas. Puede tratar parte de las consonantes sin tono.
+- **Respiraciones.** En las [94 lecturas reservadas](Documentation/SpeechEvaluation.md), 46 de 102 intervalos marcados alcanzaron 2 dB de atenuación. El 0,31 % de las tramas de fricativas evaluadas perdió al menos 1 dB. Las marcas de fonemas son automáticas. Los cambios fuera de las marcas aumentaron en las pausas. Faltan marcas humanas en canto e idiomas distintos del inglés.
 - **Sala.** La atenuación de colas es medible. La sala puede seguir dominando la señal, en especial con reflexiones tempranas. El ensayo VOiCES empleó una respuesta corta de 8 kHz, además de seis pruebas sintéticas. La reverberación no se elimina por completo.
 - **Clipping y salida.** DeClip se dirige al recorte digital y reconstruye una estimación. La mezcla de salida, la igualación de nivel y el trim pueden superar 0 dBFS en coma flotante. En la escena de sala más fuerte se midió un pico de 1,154. No hay limitador de picos verdaderos. Deja margen antes de exportar a PCM.
 - **Viento y chasquidos.** La cobertura se basa sobre todo en turbulencias e impulsos sintetizados. Hay que ampliar las grabaciones de campo, especialmente viento sostenido, consonantes y clics de boca reales. Los filtros de DeHum afectan a notas que coinciden con la red.

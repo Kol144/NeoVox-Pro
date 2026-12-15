@@ -1,6 +1,6 @@
 # Selección técnica de NeoVox Pro
 
-Investigación local el 13 de diciembre de 2026. Las referencias enlazan a los proyectos oficiales. Se conservan revisiones concretas para no confundir una versión futura con lo evaluado. No se ha recibido autorización para publicar ni para imponer una licencia sobre el código del usuario.
+Investigación local el 13 de diciembre de 2026. Las referencias enlazan a los proyectos oficiales. Se conservan revisiones concretas para no confundir una versión futura con lo evaluado. La autorización de publicación del código en GitHub no establece una licencia pública para el código propio.
 
 ## API y entorno
 

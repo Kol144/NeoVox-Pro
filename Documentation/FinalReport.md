@@ -103,7 +103,7 @@ Los artefactos se encuentran en `dist` del espacio de trabajo. Cada ZIP incluye 
 
 ## Construcción y derechos
 
-El [informe de compilación](BuildReport.md) identifica herramientas, recursos y hashes. Las [instrucciones reproducibles](Build.md) describen compilación, pruebas y empaquetado. El [inventario de terceros](../THIRD_PARTY_LICENSES.md) incluye el SDK y los pesos de DeepFilterNet 3 bajo MIT, avisos de bibliotecas y [licencias de las grabaciones](../Tests/Audio/ATTRIBUTION.txt). Las grabaciones de ensayo van separadas del módulo. La entrega privada no concede una licencia pública para el código propio.
+El [informe de compilación](BuildReport.md) identifica herramientas, recursos y hashes. Las [instrucciones reproducibles](Build.md) describen compilación, pruebas y empaquetado. El [inventario de terceros](../THIRD_PARTY_LICENSES.md) incluye el SDK y los pesos de DeepFilterNet 3 bajo MIT, avisos de bibliotecas y [licencias de las grabaciones](../Tests/Audio/ATTRIBUTION.txt). Las grabaciones de ensayo van separadas del módulo. La publicación del código en GitHub no otorga por sí misma una licencia de redistribución del código propio.
 
 ## Validación pendiente antes de producción
 

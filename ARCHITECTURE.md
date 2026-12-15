@@ -1,4 +1,4 @@
-# Arquitectura · NeoVox Pro 0.9.1
+# Arquitectura · NeoVox Pro 0.9.2
 
 El producto es un efecto de restauración VST3 x64. La interfaz Win32, el adaptador VST3 y el procesador de señal comparten el proceso del DAW. El ejecutable de pruebas puede llamar al motor directamente o cargar el módulo por su fábrica VST3.
 
@@ -51,7 +51,9 @@ En las cuatro frecuencias principales, el modelo profundo calcula su guía en un
 
 **DeReverb.** Predicción compleja retardada con adaptación normalizada y estimación de cola difusa. Usa 3, 7 o 12 coeficientes según la calidad. Es procesamiento de señal determinista. **Voice Isolation** combina periodicidad de la guía, evidencia neuronal y una proyección estéreo con histograma de 32 sectores. Una señal única coherente mantiene su dirección, incluido un cambio de lado.
 
-**DeWind y DeBreath.** Detectores independientes de turbulencia grave y de tramos de aire sostenido. Combinan medidas de energía, planitud espectral, periodicidad y envolventes. **DeBleed** utiliza una matriz de covarianza compleja regularizada para el bus auxiliar. Sin señal útil de referencia estima filtraciones mediante persistencia, graves, transitorios y posición. En modos profundos se integra evidencia vocal.
+**DeWind y DeBreath.** Detectores independientes de turbulencia grave y de tramos de aire sostenido. Combinan medidas de energía, planitud espectral, periodicidad y envolventes. DeBreath compara la energía de 500 a 3900 Hz con un límite inferior adaptativo durante la pausa. La duración y la textura gobiernan la atenuación. Las fricativas y los ataques de sílaba aceleran la recuperación. En Balanced y Ultra se mide la energía de los dos saltos siguientes disponibles por canal sobre el historial de entrada, sin aumentar la latencia. En Eco y Live se usa solo la trama actual y los estados de tramas previas.
+
+**DeBleed** utiliza una matriz de covarianza compleja regularizada para el bus auxiliar. Sin señal útil de referencia estima filtraciones mediante persistencia, graves, transitorios y posición. En modos profundos se integra evidencia vocal.
 
 **DeHum.** Seguimiento en cuadratura de redes de 50 o 60 Hz y filtros de rechazo estrecho. También admite frecuencia fija y manual. **DeClick** verifica los flancos de impulsos candidatos y utiliza interpolación de Hermite limitada. **DeClip** identifica regiones planas y estima los extremos perdidos bajo restricciones de nivel y forma.
 
