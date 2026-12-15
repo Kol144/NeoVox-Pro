@@ -1,0 +1,36 @@
+Mode 0 constant room 0.363 dB, intake over room 9.08 dB
+Mode 1 constant room 0.366 dB, intake over room 9.14 dB
+Mode 2 constant room 0.366 dB, intake over room 9.14 dB
+Mode 3 constant room 0.362 dB, intake over room 8.88 dB
+44100 mode 0 gain 1.000, reduction (dB) intake 8.75 fricative 0.007 onset 0.0000
+44100 mode 0 gain 0.250, reduction (dB) intake 8.09 fricative 0.006 onset 0.0000
+44100 mode 1 gain 1.000, reduction (dB) intake 8.70 fricative 0.001 onset 0.0000
+44100 mode 1 gain 0.250, reduction (dB) intake 8.33 fricative 0.001 onset 0.0000
+44100 mode 2 gain 1.000, reduction (dB) intake 8.70 fricative 0.001 onset 0.0000
+44100 mode 2 gain 0.250, reduction (dB) intake 8.33 fricative 0.001 onset 0.0000
+44100 mode 3 gain 1.000, reduction (dB) intake 8.52 fricative 0.013 onset 0.0000
+44100 mode 3 gain 0.250, reduction (dB) intake 8.01 fricative 0.011 onset 0.0000
+48000 mode 0 gain 1.000, reduction (dB) intake 8.62 fricative 0.012 onset 0.0000
+48000 mode 0 gain 0.250, reduction (dB) intake 8.03 fricative 0.010 onset 0.0000
+48000 mode 1 gain 1.000, reduction (dB) intake 8.69 fricative 0.001 onset -0.0000
+48000 mode 1 gain 0.250, reduction (dB) intake 8.34 fricative 0.001 onset -0.0000
+48000 mode 2 gain 1.000, reduction (dB) intake 8.69 fricative 0.001 onset -0.0000
+48000 mode 2 gain 0.250, reduction (dB) intake 8.34 fricative 0.001 onset -0.0000
+48000 mode 3 gain 1.000, reduction (dB) intake 8.56 fricative 0.017 onset 0.0000
+48000 mode 3 gain 0.250, reduction (dB) intake 7.96 fricative 0.014 onset 0.0000
+88200 mode 0 gain 1.000, reduction (dB) intake 8.59 fricative 0.007 onset 0.0000
+88200 mode 0 gain 0.250, reduction (dB) intake 7.97 fricative 0.006 onset 0.0000
+88200 mode 1 gain 1.000, reduction (dB) intake 7.98 fricative 0.001 onset 0.0000
+88200 mode 1 gain 0.250, reduction (dB) intake 7.33 fricative 0.001 onset 0.0000
+88200 mode 2 gain 1.000, reduction (dB) intake 7.98 fricative 0.001 onset 0.0000
+88200 mode 2 gain 0.250, reduction (dB) intake 7.33 fricative 0.001 onset 0.0000
+88200 mode 3 gain 1.000, reduction (dB) intake 8.42 fricative 0.011 onset 0.0000
+88200 mode 3 gain 0.250, reduction (dB) intake 7.75 fricative 0.009 onset 0.0000
+96000 mode 0 gain 1.000, reduction (dB) intake 8.49 fricative 0.012 onset 0.0000
+96000 mode 0 gain 0.250, reduction (dB) intake 7.92 fricative 0.010 onset 0.0000
+96000 mode 1 gain 1.000, reduction (dB) intake 8.12 fricative 0.001 onset 0.0000
+96000 mode 1 gain 0.250, reduction (dB) intake 7.49 fricative 0.001 onset 0.0000
+96000 mode 2 gain 1.000, reduction (dB) intake 8.12 fricative 0.001 onset 0.0000
+96000 mode 2 gain 0.250, reduction (dB) intake 7.49 fricative 0.001 onset 0.0000
+96000 mode 3 gain 1.000, reduction (dB) intake 8.44 fricative 0.017 onset 0.0000
+96000 mode 3 gain 0.250, reduction (dB) intake 7.70 fricative 0.013 onset 0.0000

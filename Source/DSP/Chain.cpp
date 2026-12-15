@@ -116,6 +116,7 @@ void ChainProcessor::begin(Stereo& x,const Geometry& g,const Settings& s,Telemet
     if(!speech_.ready() || !s.mix(Isolation)) isolation_.reset();
     if(!bands_.active || !s.mix(DeWind)) wind_.reset();
     if(!bands_.active || !s.mix(DeBreath)) breath_.reset();
+    else breath_.preview(history[0].data(),history[1].data(),g);
     if(!bands_.active || !s.mix(DeBleed)) bleed_.reset();
     if(bands_.active && (s.mix(Isolation)>0 || s.mix(DeWind)>0 || s.mix(DeBreath)>0 || s.mix(DeBleed)>0))
         pitch_.detect(monoGuide(g,history,0),g);

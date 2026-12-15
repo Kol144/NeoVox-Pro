@@ -34,3 +34,23 @@ Para medir el componente real se puede pasar después de `--program` el renderiz
 ## Punto de partida
 
 La versión 0.9.1 redujo al menos 2 dB en 5 de 215 eventos del conjunto de desarrollo. La mediana fue 0,00 dB. Se redujeron al menos 1 dB en el 5,72 % de las tramas de respiración y en el 2,83 % de las fricativas evaluadas. Los [resultados iniciales](Evidence/Breath-091-dev.csv) justifican mantener activa la revisión de DeBreath pese al buen resultado con ruido de respiración sintetizado.
+## Revisión 0.9.2
+
+Se sustituyó la referencia absoluta de amplitud por el nivel local de la voz. Se calcula cuánto sube la energía entre 500 y 3900 Hz sobre el ruido de la pausa. El detector utiliza periodicidad, distribución de energía, duración y protección de consonantes. En Balanced y Ultra se anticipa un ataque hasta dos saltos a partir de las muestras que ya hay en memoria. Eco y Live conservan la ruta causal. La entrada y la salida de cada evento se suavizan. No se cargan pesos nuevos.
+
+Se eligió la regla sobre desarrollo y se congeló antes de abrir la evaluación independiente. El SHA-256 de `Source/DSP/Modules/Air.cpp` para esa evaluación es `14f5c6668e15052971b98eeea9ea655ab4551430f6623d63e4f935179f9ceddb`. Las columnas de tramas indican cuántas perdieron al menos 1 dB dentro de su categoría.
+
+| Serie | Eventos con al menos 2 dB | Mediana | Respiración | Resto | Habla | Fricativas |
+|---|---|---|---|---|---|---|
+| [Desarrollo 0.9.1](Evidence/Breath-091-dev.csv) | 5 / 215 | 0,00 dB | 427 / 7461 | 936 / 137580 | 818 / 128179 | 474 / 16755 |
+| [Desarrollo 0.9.2](Evidence/Breath-092-dev.csv) | 130 / 215 | 2,64 dB | 4938 / 7461 | 2698 / 137580 | 589 / 128179 | 129 / 16755 |
+| [Prueba 0.9.1](Evidence/Breath-091-test.csv) | 10 / 102 | 0,00 dB | 359 / 3167 | 261 / 52550 | 218 / 49982 | 138 / 6711 |
+| [Prueba 0.9.2](Evidence/Breath-092-test.csv) | 46 / 102 | 1,67 dB | 1943 / 3167 | 398 / 52550 | 62 / 49982 | 21 / 6711 |
+
+Desarrollo usó el motor Linux. La prueba independiente compara ambos VST3 Linux en el mismo host de renderizado, en 568,72 segundos de señal. Se superó el umbral en siete intervalos con ambas versiones y en otros 39 solo con la revisión nueva. Tres lo habían superado solo con la versión anterior. Los 53 restantes no lo alcanzaron con ninguna. Siete de diez lectores con marcas tuvieron más atenuación media en esos eventos. Otras dos personas de prueba no tenían respiraciones marcadas.
+
+El porcentaje de tramas de fricativas afectadas bajó del 2,06 % al 0,31 % en prueba. El de habla pasó del 0,44 % al 0,12 %. Fuera de todas las inhalaciones aumentó del 0,50 % al 0,76 %, sobre todo en pausas. Las categorías de habla y fricativas se solapan y se excluyen las respiraciones. Una caída de energía no implica automáticamente un acierto o una pérdida perceptible.
+
+Los [controles sintéticos](Evidence/Breath-control.txt) cubren dos ganancias, cuatro perfiles y cuatro frecuencias de muestreo. En la escena con aire constante a 48 kHz, el fondo bajó entre 0,36 y 0,37 dB. La subida de ruido de inhalación sobre ese fondo bajó entre 8,88 y 9,14 dB. Se mantuvieron los ensayos de mezcla al 50 % y de respiraciones insertadas sobre canto.
+
+Para comprobar el cambio por evento con los archivos del árbol de fuentes, ejecuta `python3 Tests/compare_breath.py Documentation/Evidence/Breath-091-test.csv Documentation/Evidence/Breath-092-test.csv`. La prueba no define una puntuación de calidad universal. Faltan grabaciones de otros idiomas y respiraciones de cantantes marcadas por personas.

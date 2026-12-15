@@ -40,3 +40,8 @@
 * El auditor verifica las rutas de archivos en Windows, la coherencia de los campos de los presets, la integridad de ambos PDF y la alineación de los 105 WAV extraídos de su ZIP.
 * El ZIP de Windows incluye Check-VST3.cmd. Ejecuta las pruebas de audio, estado, referencia y metadatos sobre la carpeta extraída y guarda un informe local sin instalar herramientas.
 * Se registran dos series de rendimiento con las cuatro calidades y 1120 configuraciones por barrido completo. La ficha de entrega separa la validación con Wine de la pendiente en Windows nativo.
+## 0.9.2 · detección de respiraciones naturales
+
+* DeBreath mide el nivel respecto a la voz, la evolución del fondo y la concentración espectral. Se protegen el inicio de una sílaba y los sonidos fricativos. Los perfiles profundos reutilizan el contexto disponible sin cambiar la compensación de retardo.
+* Banco adicional de 376 lecturas con 40 locutores, separado por persona. En las 94 lecturas reservadas, 46 de 102 inhalaciones alcanzaron 2 dB de atenuación frente a las 10 anteriores. [Resultados, limitaciones y reproducción](Documentation/SpeechEvaluation.md).
+* La prueba C++ de respiraciones cubre 32 combinaciones de ganancia, perfil y frecuencia. Comprueba también la estabilidad del ambiente entre palabras.

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(NeoVoxPro VERSION 0.9.1 LANGUAGES C CXX)
+project(NeoVoxPro VERSION 0.9.2 LANGUAGES C CXX)
 
 if(WIN32)
     enable_language(RC)
