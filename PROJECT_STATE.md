@@ -1,44 +1,49 @@
 # NeoVox Pro · estado de continuidad
 
-Fase 2. Se terminó la comparativa técnica, el SDK fijado compila y los validadores pasan su autoprueba en Linux y bajo Wine. Siguiente paso, componente VST3 y motor. Estado individual en TASKS.md. Sin plugin estable todavía. No hay acceso a Windows nativo, FL Studio ni el i5-10400. La comparación de modelos externos se encuentra en Documentation/ModelComparison.csv.
+**15 de diciembre de 2026 · Fase 13 · 0.9.1 en evaluación.** Compilación Windows x64 disponible y probada bajo Wine. Sigue abierta la aceptación en Windows nativo. Lee [informe](Documentation/FinalReport.md), [matriz](TASKS.md), [incidencias](KNOWN_ISSUES.md) y [plan](ROADMAP.md) antes de continuar.
 
-En esta sesión cargar `. /workspace/scratch/env.sh`. Ejecutar `cmake -S . -B build -G Ninja`, `cmake --build build -j2` o `cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=Scripts/mingw-x64.cmake` y `cmake --build build-win -j2`. Ver `git log -3 --oneline` y TEST_RESULTS.md.
+- **Último hito.** Prueba prolongada de ambos motores, dos barridos de carga, verificación del instalador, reconstrucción limpia y auditoría del conjunto de entrega. Una exportación de ensayo con los informes pasó la revisión de las 3 distribuciones ZIP y el instalador, 16 presets, 105 pistas, 55 filas de métricas y 237 archivos de fuentes. Se reabrieron las dos ediciones de 12 páginas y se comprobaron sus enlaces locales.
+- **Último commit estable anterior al cierre de esta ficha** `cbb6435`. El diagnóstico local procede de `3bff07b`. El identificador de clase y los 89 ID de parámetro se conservan. Consulta `git log -5 --oneline` para los cambios posteriores.
+- **Última compilación válida.** CMake 3.31.6, Ninja 1.11.1, MinGW-w64 GCC 14.2, Release. Módulo en `build-release/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3`. SHA-256 `c191461663fde9a1c0155668483a0de9224a7a37e18bc7c3b64f6fd543f12fdf`. El directorio `build-win` antiguo corresponde a 0.9.0. [Informe de compilación](Documentation/BuildReport.md).
+- **Entrega.** En el espacio de trabajo, `dist` contiene Windows x64, instalador opcional, fuentes, WAV y `SHA256SUMS.txt`. Los artefactos generados quedan fuera de Git. El ZIP de fuentes aporta `SOURCE_FILES.txt` para reempaquetar sin repositorio. Los modelos están incrustados.
+- **Siguiente tarea de aceptación.** Ejecutar `Check-VST3.cmd` desde la extracción completa en Windows 10 y 11. Registrar la versión nativa y comprobar en FL Studio y otro host la compensación de retardo, el envío auxiliar, la recuperación del proyecto, el escalado y la exportación. Medir en i5-10400 con `Benchmark\Run-Benchmark.cmd`.
+- **Siguiente tarea acústica.** Ampliar el corpus de voz cantada y acompañamiento y conseguir marcas de inhalaciones y consonantes naturales con permiso adecuado. Mantener separadas las tomas de entrenamiento y evaluación. Repetir las mediciones de 64 y 128 muestras tras cualquier cambio de planificación.
 
-Hito 2 completado. El plugin Windows x64 y Linux de desarrollo compila con DeHum y supera el validador. Siguiente paso, integrar la red completa y contrastarla con sus grafos. Ejecutar ctest --test-dir build --output-on-failure. El commit de SDK es ef2219a. No distribuir esta etapa.
+## Estado de las funciones
 
-Hito 3 completado. Referencia anterior de host b9e2c93. Última compilación Linux y Windows cruzada con matrices integradas. Próxima tarea, DeReverb y aislamiento con pruebas independientes. En la sesión ejecutar OPENBLAS_NUM_THREADS=1 python3 Tests/denoise.py build/neovox_render.
+28 verificadas en los escenarios locales y dos con implementación parcial. La [matriz](TASKS.md) individualiza los resultados, fuentes y limitaciones.
 
-Hito 4. DeReverb y aislamiento integrados y probados sobre referencias separadas. Siguiente paso, reparaciones temporales, viento, respiración y filtraciones y pruebas de regresión. Última base neuronal 3d26a1c. Ejecutar python3 Tests/scenes.py build/neovox_render.
+| Funciones | Estado |
+|---|---|
+| 1 Denoise, 2 DeReverb | Verificada |
+| 3 Voice Isolation | Implementación parcial. Voz e instrumentos superpuestos siguen siendo difíciles de separar. |
+| 4 bandas, 5 cruces, 6 FFT, 7 espectrograma, 8 mezcla, 9 A/B, 10 cadena, 11 autoanálisis | Verificada |
+| 12 offline, 13 VST3, 14 Eco, 15 Balanced, 16 Ultra, 17 Live | Verificada |
+| 18 tamaño, 19 presets, 20 historial, 21 rendimiento, 22 vistas, 23 idiomas | Verificada |
+| 24 DeWind, 25 DeHum, 26 DeClick | Verificada |
+| 27 DeBreath | Implementación parcial. Ensayada con inhalaciones insertadas y aún sin corpus natural etiquetado. |
+| 28 DeBleed, 29 DeClip, 30 temas | Verificada |
 
-Hito 5 completado. Nueve algoritmos conectados. Última base de aislamiento 85ad1b2. Revisar Tests/repairs.py y TEST_RESULTS.md. Fase 6, pruebas de reconstrucción, mezcla, bandas, orden y tiempo real.
+## Últimas pruebas y riesgos
 
-Hito 6. Último commit de los nueve algoritmos 837c636. Pruebas de mezcla, solos y orden superadas. Próxima tarea, análisis automático y espectrograma desacoplados del audio.
+- CTest Linux 18/18, CTest Windows bajo Wine 19/19, validador 47/47 y pluginval 1.0.4 nivel 10 SUCCESS en ambas plataformas. Prueba local PASS 4/4 y fallo esperado si falta el módulo. Núcleo Linux con sanitizadores 11/11. Ambos motores procesaron 366.000 bloques variables sin llamadas C++ de reserva o liberación en los intervalos vigilados. [Evidencias](TEST_RESULTS.md).
+- 55/55 comparaciones de audio por plataforma, dos bancos de 1120 configuraciones, más pruebas mono, gráficos y cuatro instancias. A 48 kHz los retardos de Eco, Balanced, Ultra y Live son 16, 50, 50 y 8 ms. Los plazos excedidos se concentran en los búferes pequeños. [Rendimiento](PERFORMANCE.md).
+- No se ha ejecutado Windows nativo, FL Studio, GitHub Actions o MSVC. Faltan medición sobre hardware objetivo y escucha humana. Sin firma Authenticode. No hubo publicación externa. Vigilar picos flotantes, calidad de separación y latencia física de monitorización.
 
-Hitos 7–8. Núcleo de análisis y espectrograma verificado sin abrir el editor. Compila en ambas plataformas. Seis pruebas CTest correctas en Linux, base previa d682922. Próximo hito, enlazar las preferencias, historial y presets con el editor Win32.
+## Continuar en este espacio de trabajo
 
-Subfase de 9–10. Lógica de presets e historial ya probada. Base previa cc1aeeb. Falta integrar los menús, controles gráficos y validar el host con editor.
-Hito de editor Win32. La compilación Windows incluye los controles y abre un editor HWND. Tests/Editor.cpp carga el módulo desde el disco y captura las dos vistas y la comparación sincronizada bajo Wine. Última base 6d67187. Pendiente optimizar el coste del dibujo, ampliar pruebas de interacción y completar pluginval. En Wine utilizar WINE_D3D_CONFIG=renderer=gdi para JUCE 8. Ver TEST_RESULTS.md antes de continuar.
-Hitos 9–10. Último commit base 576860d. Vista Win32 optimizada y pruebas integradas en Windows bajo Wine. Última compilación cruzada build-win y nativa build, 7/7 pruebas de Linux. Próxima fase, medición, pruebas multinstancia y comprobación de latencia/estado en el VST3. Se mantiene pendiente Windows nativo y FL Studio.
-Fase 11. Base de editor 5dcfe51. Comprobados suspensión, asignaciones y oráculo de inferencia en Linux. Nuevo benchmark build/neovox_benchmark --help. Continuar con optimización de FFT y pruebas del adaptador, estabilidad y sanitizadores.
-FFT optimizada después de e5f7b93. 9/9 pruebas nativas y ensayos Python correctos. En curso sanitizadores y prueba de carga multiplataforma del VST3.
-Fase 12, 14 de diciembre. Base 41c081b. Pruebas contra el archivo VST3 real incluidas en CTest, 11/11 Linux y 12/12 Windows x64 bajo Wine. neovox_vst_render carga un módulo indicado en la línea de comandos. Próximos cambios, probar concurrencia entre automatización y presets, ampliar las referencias de audio y preparar la entrega.
-12, estabilidad de automatización. Revisiones por parámetro publicadas atómicamente. Última base 6a38ad1. Windows con Wine 13/13, Linux 12/12. Corregir el transitorio al volver a activar la red de contexto futuro.
-Fase 12, tras 120bd3d. Corregida la reanudación neuronal con contexto. Últimas compilaciones build y build-win. CTest Linux 12/12 y Windows bajo Wine 13/13, cuatro ensayos Python correctos. Siguiente punto, entrada de referencia estéreo y detectores de canal derecho.
-Fase 12, base 574ec35. Motor, adaptador y renderizador ampliados a referencia auxiliar de hasta dos canales. 13/13 Linux y 14/14 Windows en Wine. Próxima evidencia, presets medidos y muestras WAV.
-Fase 12, base 228e3a5. Tests/evaluation.py y Tests/material.py verifican los 16 presets exportados, nueve módulos, 18 escenas de ruido y 12 órdenes/lecturas. Windows x64 bajo Wine y Linux 55/55. WAV en Results/windows-audio1/WAV, pendientes empaquetado y documentación. Siguiente punto, ampliar pruebas del editor, rendimiento y entrega.
-Fase 12, base a3d0285. Tests/Editor.cpp comprueba ahora los menús y, en un perfil de pruebas vacío, el ciclo completo de archivos. Validador Steinberg 47/47 y pluginval 1.0.4 nivel 10 superados en ambos módulos. Aún falta Windows nativo. Próximo hito, estudiar plazos con buffers pequeños y preparar la entrega.
-Fase 12, base 776dcfd. Cadena redistribuida con latencia fija durante cada activación. 14/14 Linux, 15/15 Windows x64 en Wine y 64/64 comparaciones con la ruta anterior sin diferencias. Evidencia en Documentation/Evidence. Siguiente paso, añadir y comprobar moduleinfo.json y verificar la medición de canales opuestos.
-Fase 12, base 7774a12. Metadatos de versión y clase verificados en ambos módulos con ctest -R 'module_check|vst3_validator'. Siguiente, prueba de contrafase.
-Fase 12, base 8142956. La versión con análisis estéreo superó 17/17 grupos en Linux y 18/18 en Windows bajo Wine. Continuar con el cálculo de ganancia Ultra y el empaquetado. Revisar la entrega sin dar por comprobado Windows nativo.
-Fase 12, base dedd238. Ultra estéreo ajustado, 17/17 Linux y 18/18 Windows en Wine. Prueba acústica adicional de 18 escenas estéreo superada. Siguiente paso, comprobaciones de archivos y generación de paquetes.
-Fase 12, base 6fc77f4. Biblioteca de 256 presets personalizada, hueco reutilizable y validación de nombres probados. CTest 17/17 Linux y 18/18 Windows. Siguiente paso, empaquetado y mediciones de distribución.
-Fase 13, base 51e0870. Instalador temporal comprobado en Wine. Ejecutar cmake --build build-win --target NeoVoxSetup después de CTest. El instalador solo se regenera al compilar ese objetivo. Pendientes empaquetado final, nueva evidencia de validación y manuales.
-Fase 13, base 61cf935. Scripts/package.py y Scripts/audit_release.py esperan los manuales y resultados finales antes de generar la entrega. Flujo manual de Windows comprobado con actionlint. No ejecutado en GitHub. Próximos pasos, recopilar mediciones, completar los manuales y releer la distribución.
-0.9.1, base 3423180. 18/18 pruebas nativas tras el cambio espacial. Primera compilación de la nueva rama bajo build-release, conservar build-win como candidata anterior. Siguiente punto, revisar DeBleed con grabación cantada y guitarra sin referencia. Pendientes las pruebas completas sobre la versión final y su distribución.
-0.9.1, base 597fbdc. DeBleed con guía compartida sin referencia en Balanced y Ultra. Linux 18/18 y 55/55 comparaciones, Windows x64 bajo Wine 19/19 en build-release. Los resultados detallados de Tests/scenes.py muestran dos retrocesos con canto sintetizado en estéreo tras el cambio espacial. Prioridad de la siguiente revisión antes de entregar.
-0.9.1, base 1aa53c7. Corregida la regresión estéreo con canto sostenido. Pruebas sobre ambas compilaciones y los siete scripts de señal correctas, incluido el nuevo umbral para canto. Siguiente paso, repetir la validación del editor tras actualizar la descripción del analizador y comprobar la distribución.
-0.9.1, base 229bdf8. Capturas bilingües del VST3 bajo Wine en Documentation/Images. Repetidos con éxito 19/19 CTest Win32, los diálogos de biblioteca en perfil desechable y 11/11 pruebas con sanitizadores de Linux. En curso, WAV de Windows, manuales y validación de la entrega.
-Fase 13, base a3cfbfd. Manuales ES/EN en texto y PDF, guía de compilación y reproducción. Ambos PDF se abrieron, con 12 páginas y cinco capturas cada uno. El VST3 x64 generó 55 comparaciones y 105 WAV. Prueba prolongada nativa de 366.000 bloques correcta. Pendiente consolidar los informes y comprobar los inventarios SHA-256.
-Fase 13, base baa224a. VST3 del paquete de ensayo en una ruta con espacios comprobado bajo Wine. SDK 47/47 y pluginval 1.0.4 nivel 10, exit 0. Módulo recompilado desde el ZIP de fuentes con el mismo SHA-256 c191461663fde9a1c0155668483a0de9224a7a37e18bc7c3b64f6fd543f12fdf. Segunda ronda de rendimiento en curso. Pendientes los informes finales y el inventario de distribución.
-Fase 13, base e50b30c. Matriz de las 30 funciones, arquitectura, pruebas y decisiones actualizadas. 28 verificadas en el alcance de prueba y dos parciales por validación acústica. Próxima tarea, incluir una comprobación local sin Python de la carpeta VST3 en Windows y consolidar las dos rondas de medidas.
-Fase 13, base 0f29754. Nuevo diagnóstico autónomo de la copia extraída para el usuario de Windows, PASS 4/4 bajo Wine. Último binario sin cambios. Segunda ronda de rendimiento en Results/release-quiet-*.csv. Siguiente paso, publicar localmente las dos series de métricas y completar la auditoría de distribución.
+Desde la raíz del proyecto con el entorno de compilación activo y una pantalla de pruebas para Wine. Para una máquina nueva, seguir [Build.md](Documentation/Build.md). No se necesita Python en el DAW.
+
+```bash
+git status --short
+git log -5 --oneline
+cmake --build build -j2
+ctest --test-dir build --output-on-failure
+cmake --build build-release -j2
+ctest --test-dir build-release --output-on-failure
+cmake --build build-release --target NeoVoxSetup -j2
+python3 Scripts/audit_release.py dist
+(cd dist && sha256sum -c SHA256SUMS.txt)
+```
+
+Si el código ha cambiado, volver a generar los resultados de `Tests/evaluation.py`, evidencias y empaquetado en un directorio nuevo según las instrucciones de compilación. Comparar contra `Documentation/Evidence`. No reemplazar la entrega verificada hasta repetir los validadores sobre la copia extraída.
