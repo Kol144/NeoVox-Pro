@@ -67,7 +67,10 @@ def test_voice(program):
                 y=render(program,mix,params=module('Isolation',87))
                 a,b=sisdr(target,mix),sisdr(target,y)
                 print(f'Voice {stem} + {name} {"stereo" if stereo else "mono"}: SI-SDR {a:.2f} -> {b:.2f}',flush=True)
-                if stereo and stem!='singing': assert b>a+1
+                # A weak speech posterior on sustained singing used to let
+                # the stereo tracker lock on to the accompaniment instead.
+                floor = 2 if stereo else 1
+                assert b>a+floor, (stem,name,stereo,a,b)
 
 if __name__=='__main__':
     import sys

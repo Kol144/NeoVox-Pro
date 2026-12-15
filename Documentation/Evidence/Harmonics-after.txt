@@ -1,0 +1,18 @@
+Room 198-209-0000 RT60=0.32s: tail 8.73 dB, SI-SDR -3.41 -> -2.62
+Room 198-209-0000 RT60=0.65s: tail 5.92 dB, SI-SDR -3.24 -> -2.28
+Room 198-209-0000 RT60=1.05s: tail 4.48 dB, SI-SDR -3.25 -> -2.13
+Room 3436-172162-0000 RT60=0.32s: tail 7.95 dB, SI-SDR -3.21 -> -2.60
+Room 3436-172162-0000 RT60=0.65s: tail 6.27 dB, SI-SDR -2.95 -> -2.21
+Room 3436-172162-0000 RT60=1.05s: tail 5.71 dB, SI-SDR -2.75 -> -1.90
+Voice 198-209-0000 + jazz mono: SI-SDR -0.05 -> 7.08
+Voice 198-209-0000 + jazz stereo: SI-SDR 1.47 -> 13.32
+Voice 3436-172162-0000 + jazz mono: SI-SDR -0.00 -> 6.67
+Voice 3436-172162-0000 + jazz stereo: SI-SDR 1.48 -> 13.26
+Voice singing + jazz mono: SI-SDR 0.01 -> 1.84
+Voice singing + jazz stereo: SI-SDR 1.48 -> 7.87
+Voice 198-209-0000 + strings mono: SI-SDR 0.00 -> 4.37
+Voice 198-209-0000 + strings stereo: SI-SDR 1.48 -> 11.52
+Voice 3436-172162-0000 + strings mono: SI-SDR 0.02 -> 5.28
+Voice 3436-172162-0000 + strings stereo: SI-SDR 1.48 -> 11.27
+Voice singing + strings mono: SI-SDR 0.08 -> 1.41
+Voice singing + strings stereo: SI-SDR 1.49 -> 4.57

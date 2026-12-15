@@ -15,7 +15,7 @@ class Isolator {
     static constexpr int sectors=32;
     std::array<Vote,sectors> direct_{};
     struct Projection { float left=.5f,cross=.5f,strength=0; };
-    Projection direction(const Spectra&,const Geometry&,const Speech&) noexcept;
+    Projection direction(const Spectra&,const Geometry&,const Speech&,const Pitch&) noexcept;
     bool first_=true;
 public:
     void reset() noexcept { first_=true;direct_={}; }

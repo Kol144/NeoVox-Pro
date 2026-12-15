@@ -40,7 +40,8 @@ float Pitch::harmonic(float f,float bin) const noexcept {
     const float width=std::max(.9f*bin,.015f*f);
     return confidence*bound(1-distance/(width*1.65f))*bound((7600-f)/4200);
 }
-Isolator::Projection Isolator::direction(const Spectra& x,const Geometry& g,const Speech& net) noexcept {
+Isolator::Projection Isolator::direction(const Spectra& x,const Geometry& g,const Speech& net,
+                                              const Pitch& pitch) noexcept {
     // Accumulate evidence per spatial direction. A single covariance
     // averages simultaneous sources, shifting the apparent voice position.
     const float decay=std::exp(-g.hopMs()/220.f);
@@ -58,7 +59,14 @@ Isolator::Projection Isolator::direction(const Spectra& x,const Geometry& g,cons
         frame.cross+=e;
         frame.energy+=p;
         if(!k || k*g.binHz()>=6200) continue;
-        const float likely=bound(std::abs(net.gains[k]));
+        // A sustained note may have a very weak speech posterior. Add
+        // harmonic evidence where both channels agree in amplitude
+        // and phase up to a polarity reversal. Keep the two signs
+        // distinct in the angular histogram below.
+        const float aligned=smoothStep((std::abs(e)/p-.75f)*4.f);
+        const float harmonic=pitch.harmonic(k*g.binHz(),g.binHz());
+        const float prior=.44f*harmonic*(1-net.voice)*aligned;
+        const float likely=bound(std::max(std::abs(net.gains[k]),prior));
         if(likely<.18f) continue;
         const float coherence=bound((d*d+e*e)/(p*p));
         if(coherence<.42f) continue;
@@ -99,7 +107,7 @@ void Isolator::process(Spectra& x,const Geometry& g,const Settings& s,const Band
     const float amount=s.mix(Isolation);
     const Envelope smooth(g.hopMs(),3.f,23.f);
     const bool stereo=g.channels==2;
-    const auto axis=stereo?direction(x,g,net):Projection{};
+    const auto axis=stereo?direction(x,g,net,pitch):Projection{};
     auto project=[&](Complex l,Complex r) {
         return std::array<Complex,2>{l*axis.left+r*axis.cross,r*(1-axis.left)+l*axis.cross};
     };
