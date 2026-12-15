@@ -1,0 +1,11 @@
+test_manifest (__main__.ArchiveTests.test_manifest) ... first.zip: 3 verified entries, 451 bytes
+second.zip: 3 verified entries, 451 bytes
+ok
+test_pcm (__main__.ArchiveTests.test_pcm) ... ok
+test_preset_integrity (__main__.ArchiveTests.test_preset_integrity) ... ok
+test_windows_paths (__main__.ArchiveTests.test_windows_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+OK

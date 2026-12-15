@@ -1,0 +1,36 @@
+198-209-0000
+ DeWind    SNR  -1.94 ->  12.02, clean SI-SDR  25.77
+ DeClick   SNR   7.39 ->  33.79, clean SI-SDR 144.66
+ DeHum     SNR   6.02 ->  19.12, clean SI-SDR  24.58
+ DeHum     SNR   6.02 ->  16.56, clean SI-SDR  24.58
+ DeClip 0.68 SNR  30.23 ->  32.70, peak 0.650
+ DeClip 0.85 SNR  41.06 ->  48.33, peak 0.812
+ DeBreath attenuation 16.89, clean SI-SDR 56.38
+ DeBleed drums   SI-SDR  2.79, no ref  8.03, with ref 15.22
+ DeBleed guitar  SI-SDR  2.60, no ref  5.57, with ref 13.37
+ DeBleed bass    SI-SDR  2.65, no ref  9.73, with ref 16.44
+ DeBleed jazz    SI-SDR  2.64, no ref  7.43, with ref 14.09
+3436-172162-0000
+ DeWind    SNR  -1.94 ->   9.61, clean SI-SDR  30.09
+ DeClick   SNR   7.39 ->  42.59, clean SI-SDR 144.63
+ DeHum     SNR   6.02 ->  16.02, clean SI-SDR  42.07
+ DeHum     SNR   6.02 ->  16.36, clean SI-SDR  42.07
+ DeClip 0.68 SNR  22.70 ->  27.06, peak 0.998
+ DeClip 0.85 SNR  38.61 ->  41.68, peak 0.832
+ DeBreath attenuation 16.89, clean SI-SDR 136.90
+ DeBleed drums   SI-SDR  2.75, no ref  7.78, with ref 14.70
+ DeBleed guitar  SI-SDR  2.52, no ref  5.73, with ref 12.10
+ DeBleed bass    SI-SDR  2.67, no ref  9.30, with ref 15.94
+ DeBleed jazz    SI-SDR  2.68, no ref  7.45, with ref 14.55
+singing
+ DeWind    SNR  -1.94 ->  10.67, clean SI-SDR 136.82
+ DeClick   SNR   7.39 ->  48.14, clean SI-SDR 144.73
+ DeHum     SNR   6.02 ->  17.17, clean SI-SDR 144.73
+ DeHum     SNR   6.02 ->  18.24, clean SI-SDR 144.73
+ DeClip 0.68 SNR  21.64 ->  31.53, peak 0.868
+ DeClip 0.85 SNR  32.92 ->  38.70, peak 0.901
+ DeBreath attenuation 16.89, clean SI-SDR 136.82
+ DeBleed drums   SI-SDR  2.79, no ref  4.85, with ref 16.52
+ DeBleed guitar  SI-SDR  2.80, no ref  3.18, with ref 10.96
+ DeBleed bass    SI-SDR  2.66, no ref  6.31, with ref 18.36
+ DeBleed jazz    SI-SDR  2.63, no ref  4.25, with ref 14.22

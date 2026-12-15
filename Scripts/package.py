@@ -3,6 +3,7 @@ import argparse
 import csv
 from hashlib import sha256
 import json
+import math
 from pathlib import Path, PurePosixPath
 import struct
 import subprocess
@@ -22,6 +23,8 @@ CID = "5FA9E812CC714507BA9BCE6173B8C30D"
 ROOT_DOCS = ("README.md", "PROJECT_STATE.md", "ARCHITECTURE.md", "TEST_RESULTS.md", "PERFORMANCE.md",
              "KNOWN_ISSUES.md", "TASKS.md", "CHANGELOG.md", "THIRD_PARTY_LICENSES.md",
              "MODEL_REGISTRY.md", "ROADMAP.md", "DECISIONS.md")
+RESERVED = {"AUX", "PRN", "CON", "NUL", "CONIN$", "CONOUT$"}
+RESERVED.update(base+i for base in ("COM","LPT") for i in "0123456789¹²³")
 SOURCE_DIRS = {"Source", "Models", "Tests", "Scripts", "Packaging", "Benchmarks", ".github", "ThirdParty",
                "Resources", "Documentation"}
 
@@ -41,10 +44,14 @@ def read(path):
 
 
 def safe(name):
+    # Archives are meant for Windows. Avoid aliases and illegal components
+    # even when the archives are produced on a case-sensitive filesystem.
     parts = PurePosixPath(name).parts
     return (bool(parts) and PurePosixPath(name).as_posix() == name
             and not name.startswith("/") and ".." not in parts
-            and not any(c in name for c in "\\:\r\n\0"))
+            and not any(ord(c)<32 or c in '\\:<>"|?*' for c in name)
+            and all(part[-1] not in " ." and part.partition(".")[0].rstrip().upper()
+                    not in RESERVED for part in parts))
 
 
 def manifest(entries):
@@ -88,6 +95,11 @@ def check_preset(data):
     require(magic == b"NVX1" and version == 1 and kind == 1 and size == len(data)
             and count == 89 and len(data) == 24 + count*8 and crc == zlib.crc32(data[16:]),
             "Invalid preset")
+    values = list(struct.iter_unpack("<If", data[24:]))
+    ids = [tag for tag, _ in values]
+    require(ids == sorted(set(ids)) and ids[-1] < 184 and all(math.isfinite(v) for _,v in values),
+            "Invalid or duplicate preset fields")
+    return ids
 
 
 def source():
@@ -146,7 +158,8 @@ def plugin_files(build, src):
         check_preset(data)
         files["Factory/"+path.name] = data
     for lang in ("ES", "EN"):
-        require("Documentation/Manual-"+lang+".md" in files, "Missing manual")
+        for suffix in (".pdf", ".md"):
+            require("Documentation/Manual-"+lang+suffix in files, "Missing manual")
     installer = read(build/"Installer"/SETUP)
     check_binary(installer, False)
     for payload in (exe, metadata, notices):

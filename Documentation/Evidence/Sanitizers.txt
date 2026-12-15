@@ -1,0 +1,28 @@
+Internal ctest changing into directory: ./build-san
+Test project ./build-san
+      Start  1: core
+ 1/11 Test  #1: core .............................   Passed    1.57 sec
+      Start  2: parameters
+ 2/11 Test  #2: parameters .......................   Passed    0.15 sec
+      Start  3: neural
+ 3/11 Test  #3: neural ...........................   Passed    1.12 sec
+      Start  4: signal
+ 4/11 Test  #4: signal ...........................   Passed   10.08 sec
+      Start  5: analysis
+ 5/11 Test  #5: analysis .........................   Passed    5.16 sec
+      Start  6: preset
+ 6/11 Test  #6: preset ...........................   Passed    3.60 sec
+      Start  7: realtime
+ 7/11 Test  #7: realtime .........................   Passed   15.23 sec
+      Start  8: scheduling
+ 8/11 Test  #8: scheduling .......................   Passed   28.19 sec
+      Start  9: spatial
+ 9/11 Test  #9: spatial ..........................   Passed    8.36 sec
+      Start 10: preset_export
+10/11 Test #10: preset_export ....................   Passed    0.02 sec
+      Start 11: bench_smoke
+11/11 Test #11: bench_smoke ......................   Passed    0.42 sec
+
+100% tests passed, 0 tests failed out of 11
+
+Total Test time (real) =  73.91 sec

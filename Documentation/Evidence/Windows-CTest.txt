@@ -1,0 +1,781 @@
+Internal ctest changing into directory: ./build-release
+UpdateCTestConfiguration  from :./build-release/DartConfiguration.tcl
+Parse Config file:./build-release/DartConfiguration.tcl
+UpdateCTestConfiguration  from :./build-release/DartConfiguration.tcl
+Parse Config file:./build-release/DartConfiguration.tcl
+Test project ./build-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+      Start  1: core
+
+1: Test command: wine64 "./build-release/core_tests.exe"
+1: Working Directory: ./build-release
+1: Test timeout computed to be: 1500
+1: All 362880 chain permutations, parameter bounds, CRC and state round trips passed.
+1: FFT phase, magnitude and inverse tested on 11 lengths.
+1: All 248 supported even lengths to 8192, max complex error 9.6764914e-06, max inverse error 4.7683716e-07.
+1: 192 streaming/latency/identity cases passed.
+1: DeHum 50.0 Hz tracked 50.00 attenuation 126.8 dB
+1: DeHum 60.0 Hz tracked 60.00 attenuation 83.4 dB
+1: DeHum 50.4 Hz tracked 50.40 attenuation 57.9 dB
+1: DeHum 59.6 Hz tracked 59.60 attenuation 60.7 dB
+1: Stereo hum right only, attenuation 61.1 dB
+1: Stereo hum inverted, attenuation 61.1 dB
+ 1/19 Test  #1: core .............................   Passed    0.47 sec
+test 2
+      Start  2: parameters
+
+2: Test command: wine64 "./build-release/parameters_tests.exe"
+2: Working Directory: ./build-release
+2: Test timeout computed to be: 1500
+2: 80000 concurrent bank swaps, 10538/42163 stable reads, no torn settings or stale automation.
+ 2/19 Test  #2: parameters .......................   Passed    0.05 sec
+test 3
+      Start  3: neural
+
+3: Test command: wine64 "./build-release/neural_tests.exe" "./Tests/dfn-oracle.f32"
+3: Working Directory: ./build-release
+3: Test timeout computed to be: 1500
+3: Linked Ultra weights follow the two-hop target for 14430 independent bin comparisons.
+3: DFN3 pass=0 avx2=0 max error mask=1.17719e-06 taps=1.49012e-07 SNR=8.58307e-06 ms/frame=0.965
+3: DFN3 pass=1 avx2=0 max error mask=1.17719e-06 taps=1.49012e-07 SNR=8.58307e-06 ms/frame=1.075
+3: DFN3 pass=0 avx2=1 max error mask=1.3262e-06 taps=2.23517e-07 SNR=1.04904e-05 ms/frame=0.871
+3: DFN3 pass=1 avx2=1 max error mask=1.3262e-06 taps=2.23517e-07 SNR=1.04904e-05 ms/frame=0.871
+ 3/19 Test  #3: neural ...........................   Passed    0.31 sec
+test 4
+      Start  4: signal
+
+4: Test command: wine64 "./build-release/signal_tests.exe"
+4: Working Directory: ./build-release
+4: Test timeout computed to be: 1500
+4: Band partition verified, tone selectivity 90.09 dB.
+4: DeClip           dry/wet residual 0.00000006
+4: DeClick          dry/wet residual 0.00000003
+4: DeHum            dry/wet residual 0.00000006
+4: DeWind           dry/wet residual 0.00000012
+4: Denoise          dry/wet residual 0.00000009
+4: DeReverb         dry/wet residual 0.00000012
+4: Voice Isolation  dry/wet residual 0.00000009
+4: DeBleed          dry/wet residual 0.00000012
+4: DeBreath         dry/wet residual 0.00000012
+ 4/19 Test  #4: signal ...........................   Passed    2.08 sec
+test 5
+      Start  5: analysis
+
+5: Test command: wine64 "./build-release/analysis_tests.exe"
+5: Working Directory: ./build-release
+5: Test timeout computed to be: 1500
+5: Auto hum 60.250 Hz, 2 impulses, 2 clip events, noise -34.3 dBFS.
+5: Opposite phase. Input -7.959 dBFS, output -13.979, residual -13.979, enough=1.
+5: Clean mains 44100 Hz. 0 plateaus, hum 60.00 Hz.
+5: Clean mains 48000 Hz. 0 plateaus, hum 60.00 Hz.
+5: Clean mains 88200 Hz. 0 plateaus, hum 60.00 Hz.
+5: Clean mains 96000 Hz. 0 plateaus, hum 60.00 Hz.
+5: Synchronized stereo FFT/display history, pause, overflow and explicit preview passed.
+ 5/19 Test  #5: analysis .........................   Passed    0.75 sec
+test 6
+      Start  6: preset
+
+6: Test command: wine64 "./build-release/preset_tests.exe" "./build-release"
+6: Working Directory: ./build-release
+6: Test timeout computed to be: 1500
+6: 16 factory presets, bounded gestures, A/B persistence, file operations and invalid inputs passed.
+ 6/19 Test  #6: preset ...........................   Passed    0.76 sec
+test 7
+      Start  7: realtime
+
+7: Test command: wine64 "./build-release/realtime_tests.exe"
+7: Working Directory: ./build-release
+7: Test timeout computed to be: 1500
+7: 20 suspend/resume cases. Largest sample step 0.0057719. Aligned dry residual 0.000000030.
+7: Maximum error before neural lookahead available 0.00000003.
+7: 24 neural routing cases, shared inference and auxiliary bypass verified.
+7: 3904 variable blocks, 1239643 samples, 20.39 audio seconds, peak 0.143243. C++ new/delete 0/0.
+ 7/19 Test  #7: realtime .........................   Passed    2.18 sec
+test 8
+      Start  8: scheduling
+
+8: Test command: wine64 "./build-release/scheduling_tests.exe"
+8: Working Directory: ./build-release
+8: Test timeout computed to be: 1500
+8: 64 stereo automated renders matched bit-for-bit across block boundaries, monitor states and resets.
+ 8/19 Test  #8: scheduling .......................   Passed    4.13 sec
+test 9
+      Start  9: spatial
+
+9: Test command: wine64 "./build-release/spatial_tests.exe"
+9: Working Directory: ./build-release
+9: Test timeout computed to be: 1500
+9: Spatial test. 646704 samples, peak 0.28, silent side 0, max pan error 5.21541e-08.
+ 9/19 Test  #9: spatial ..........................   Passed    1.57 sec
+test 10
+      Start 10: preset_export
+
+10: Test command: wine64 "./build-release/neovox_presets.exe" "./build-release/Factory"
+10: Working Directory: ./build-release
+10: Test timeout computed to be: 1500
+10: Exported and decoded 16 immutable factory configurations.
+10/19 Test #10: preset_export ....................   Passed    0.07 sec
+test 11
+      Start 11: component
+
+11: Test command: wine64 "./build-release/host_tests.exe" "./build-release/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3"
+11: Working Directory: ./build-release
+11: Test timeout computed to be: 1500
+11: 89 unique host parameters and both bus layouts checked.
+11: Project recall into a second instance, partial reads, CRC rejection and isolation passed.
+11: 192 mono/stereo, realtime/offline bypass renders matched sample by sample (32-bit host).
+11: 192 mono/stereo, realtime/offline bypass renders matched sample by sample (64-bit host).
+11: 32 offline renders of the nine stages with auxiliary reference, in-place, 32-bit. Largest engine delta 0.
+11: 32 offline renders of the nine stages with auxiliary reference, in-place, 64-bit. Largest engine delta 0.
+11: Host reconfiguration, exact event offsets, simultaneous changes and silent flags passed.
+11: VST3 integration passed.
+11/19 Test #11: component ........................   Passed    4.74 sec
+test 12
+      Start 12: reference
+
+12: Test command: wine64 "./build-release/reference_tests.exe" "./build-release/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3"
+12: Working Directory: ./build-release
+12: Test timeout computed to be: 1500
+12: DeBleed route 0, 1 channel(s) 32-bit, residual reduction 22.11 dB
+12: DeBleed route 0, 1 channel(s) 64-bit, residual reduction 22.11 dB
+12: DeBleed route 0, 2 channel(s) 32-bit, residual reduction 21.70 dB
+12: DeBleed route 0, 2 channel(s) 64-bit, residual reduction 21.70 dB
+12: DeBleed route 1, 1 channel(s) 32-bit, residual reduction 21.06 dB
+12: DeBleed route 1, 1 channel(s) 64-bit, residual reduction 21.06 dB
+12: DeBleed route 1, 2 channel(s) 32-bit, residual reduction 22.03 dB
+12: DeBleed route 1, 2 channel(s) 64-bit, residual reduction 22.03 dB
+12: DeBleed route 2, 1 channel(s) 32-bit, residual reduction 19.89 dB
+12: DeBleed route 2, 1 channel(s) 64-bit, residual reduction 19.89 dB
+12: DeBleed route 2, 2 channel(s) 32-bit, residual reduction 20.29 dB
+12: DeBleed route 2, 2 channel(s) 64-bit, residual reduction 20.29 dB
+12: DeBleed route 3, 1 channel(s) 32-bit, residual reduction 23.86 dB
+12: DeBleed route 3, 1 channel(s) 64-bit, residual reduction 23.86 dB
+12: DeBleed route 3, 2 channel(s) 32-bit, residual reduction 23.40 dB
+12: DeBleed route 3, 2 channel(s) 64-bit, residual reduction 23.40 dB
+12: DeBleed route 4, 1 channel(s) 32-bit, residual reduction 17.52 dB
+12: DeBleed route 4, 1 channel(s) 64-bit, residual reduction 17.52 dB
+12: DeBleed route 4, 2 channel(s) 32-bit, residual reduction 23.56 dB
+12: DeBleed route 4, 2 channel(s) 64-bit, residual reduction 23.56 dB
+12/19 Test #12: reference ........................   Passed    2.57 sec
+test 13
+      Start 13: editor
+
+13: Test command: wine64 "./build-release/editor_tests.exe" "./build-release/NeoVox Pro.vst3/Contents/x86_64-win/NeoVox Pro.vst3" "./build-release/captures"
+13: Working Directory: ./build-release
+13: Test timeout computed to be: 1500
+13: Attaching native editor
+13: Painting native editor
+13: Captured start.png, 1160 x 754. WM_PRINTCLIENT 6.68 ms.
+13: Captured simple.png, 1160 x 754. WM_PRINTCLIENT 7.85 ms.
+13: Captured simple-es.png, 1160 x 754. WM_PRINTCLIENT 8.17 ms.
+13: Captured advanced.png, 1160 x 754. WM_PRINTCLIENT 5.73 ms.
+13: Captured advanced-es.png, 1160 x 754. WM_PRINTCLIENT 11.60 ms.
+13: Captured input.png, 1160 x 754. WM_PRINTCLIENT 4.28 ms.
+13: Captured split.png, 1160 x 754. WM_PRINTCLIENT 5.24 ms.
+13: Captured split-es.png, 1160 x 754. WM_PRINTCLIENT 5.11 ms.
+13: Captured difference.png, 1160 x 754. WM_PRINTCLIENT 17.65 ms.
+13: Captured difference-es.png, 1160 x 754. WM_PRINTCLIENT 6.32 ms.
+13: Captured suggestions.png, 1160 x 754. WM_PRINTCLIENT 11.43 ms.
+13: Captured suggestions-es.png, 1160 x 754. WM_PRINTCLIENT 4.08 ms.
+13: Grouped edits, A/B, preset, bypass, chain, crossovers, band controls and advisor passed.
+13: Captured es-0.png, 1160 x 754. WM_PRINTCLIENT 6.88 ms.
+13: Captured es-1.png, 1160 x 754. WM_PRINTCLIENT 7.60 ms.
+13: Captured es-2.png, 1160 x 754. WM_PRINTCLIENT 6.85 ms.
+13: Captured es-3.png, 1160 x 754. WM_PRINTCLIENT 7.07 ms.
+13: Captured es-4.png, 1160 x 754. WM_PRINTCLIENT 6.87 ms.
+13: Captured small.png, 840 x 560. WM_PRINTCLIENT 5.84 ms.
+13: Captured hidpi.png, 1740 x 1131. WM_PRINTCLIENT 98.99 ms.
+13: Captured wide.png, 1380 x 740. WM_PRINTCLIENT 20.42 ms.
+13: Removing native editor
+13: Attaching native editor
+13: Painting native editor
+13: Quality, factory, restore, theme, language, FFT and history popup gestures passed.
+13: Removing native editor
+13: Five themes, English/Spanish, minimum size, 150% scaling, widescreen and reopening passed.
+13: Editor integration passed.
+13/19 Test #13: editor ...........................   Passed    5.01 sec
+test 14
+      Start 14: sdk_selftest
+
+14: Test command: wine64 "./build-release/tools/validator.exe" "-selftest"
+14: Working Directory: ./build-release
+14: Test timeout computed to be: 1500
+14: Running validator selftest:
+14:
+14: [HostProcessData: No bus]
+14: [Succeeded]
+14:
+14: [HostProcessData: 1 out bus no channels]
+14: [Succeeded]
+14:
+14: [HostProcessData: 1 out bus 2 channels]
+14: [Succeeded]
+14:
+14: [HostProcessData: 1 in & out bus 2 channels]
+14: [Succeeded]
+14:
+14: [HostProcessData: 2 in & out bus dif channels]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set all channel buffers 32]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set all channel buffers 64]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set individual channel buffers 32]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set individual channel buffers 32 combined]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set individual channel buffers 64]
+14: [Succeeded]
+14:
+14: [HostProcessData: Set individual channel buffers 64 combined]
+14: [Succeeded]
+14:
+14: [PlugInterfaceSupport: Initial interfaces]
+14: [Succeeded]
+14:
+14: [PlugInterfaceSupport: Add interface]
+14: [Succeeded]
+14:
+14: [PlugInterfaceSupport: Remove interface]
+14: [Succeeded]
+14:
+14: [ParameterValueQueue: Set paramID]
+14: [Succeeded]
+14:
+14: [ParameterValueQueue: Set/get point]
+14: [Succeeded]
+14:
+14: [ParameterValueQueue: Set/get multiple points]
+14: [Succeeded]
+14:
+14: [ParameterValueQueue: Ordered points]
+14: [Succeeded]
+14:
+14: [ParameterValueQueue: Clear]
+14: [Succeeded]
+14:
+14: [ParameterChanges: Parameter count]
+14: [Succeeded]
+14:
+14: [ParameterChanges: Clear queue]
+14: [Succeeded]
+14:
+14: [ParameterChanges: Increase max parameters]
+14: [Succeeded]
+14:
+14: [ParameterChanges: Get parameter data]
+14: [Succeeded]
+14:
+14: [ParameterChangeTransfer: Add/get change]
+14: [Succeeded]
+14:
+14: [ParameterChangeTransfer: Remove changes]
+14: [Succeeded]
+14:
+14: [ParameterChangeTransfer: Transfer changes to]
+14: [Succeeded]
+14:
+14: [ParameterChangeTransfer: Transfer changes from]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToEvent noteOn]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToEvent noteOff]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToEvent polyPressure]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToEvent unsupported]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToParameter controller]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToParameter pitchBend]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToParameter channelPressure]
+14: [Succeeded]
+14:
+14: [MIDI2VST: midiToParameter unsupported]
+14: [Succeeded]
+14:
+14: [HostApplication: Create instance of IAttributeList]
+14: [Succeeded]
+14:
+14: [HostApplication: Create instance of IMessage]
+14: [Succeeded]
+14:
+14: [HostAttributeList: Int]
+14: [Succeeded]
+14:
+14: [HostAttributeList: Float]
+14: [Succeeded]
+14:
+14: [HostAttributeList: String]
+14: [Succeeded]
+14:
+14: [HostAttributeList: Binary]
+14: [Succeeded]
+14:
+14: [HostAttributeList: Multiple Set]
+14: [Succeeded]
+14:
+14: [EventList: Set and get single event]
+14: [Succeeded]
+14:
+14: [EventList: Count events]
+14: [Succeeded]
+14:
+14: [EventList: Overflow]
+14: [Succeeded]
+14:
+14: [EventList: Get unknown event]
+14: [Succeeded]
+14:
+14: [EventList: Resize]
+14: [Succeeded]
+14:
+14: [ConnectionProxy: Connect and disconnect]
+14: [Succeeded]
+14:
+14: [ConnectionProxy: Disconnect wrong object]
+14: [Succeeded]
+14:
+14: [ConnectionProxy: Send message on UI thread]
+14: [Succeeded]
+14:
+14: [ConnectionProxy: Send message on 2nd thread]
+14: [Succeeded]
+14:
+14: Executed 51 Tests.
+14: 0 failed test(s).
+14/19 Test #14: sdk_selftest .....................   Passed    0.12 sec
+test 15
+      Start 15: module_descriptor
+
+15: Test command: wine64 "./build-release/tools/moduleinfotool.exe" "-create" "-version" "0.9.1" "-path" "./build-release/NeoVox Pro.vst3" "-output" "./build-release/NeoVox Pro.vst3/Contents/Resources/moduleinfo.json"
+15: Working Directory: ./build-release
+15: Test timeout computed to be: 1500
+15/19 Test #15: module_descriptor ................   Passed    1.55 sec
+test 16
+      Start 16: module_metadata
+
+16: Test command: cmake "-DDESCRIPTOR=./build-release/NeoVox Pro.vst3/Contents/Resources/moduleinfo.json" "-DEXPECTED=0.9.1" "-P" "./Scripts/Descriptor.cmake"
+16: Working Directory: ./build-release
+16: Test timeout computed to be: 1500
+16/19 Test #16: module_metadata ..................   Passed    0.01 sec
+test 17
+      Start 17: module_check
+
+17: Test command: wine64 "./build-release/tools/moduleinfotool.exe" "-validate" "-path" "./build-release/NeoVox Pro.vst3"
+17: Working Directory: ./build-release
+17: Test timeout computed to be: 1500
+17/19 Test #17: module_check .....................   Passed    1.50 sec
+test 18
+      Start 18: vst3_validator
+
+18: Test command: wine64 "./build-release/tools/validator.exe" "./build-release/NeoVox Pro.vst3"
+18: Working Directory: ./build-release
+18: Test timeout computed to be: 1500
+18: * Loading module...
+18:
+18: 	./build-release/NeoVox Pro.vst3
+18:
+18: * Check valid bundle structure...
+18:
+18: * Scanning classes...
+18:
+18:   Factory Info:
+18: 	vendor = NeoVox
+18: 	url =
+18: 	email =
+18:
+18:   Class Info 0:
+18: 	name = NeoVox Pro
+18: 	category = Audio Module Class
+18: 	subCategories = Fx|Restoration
+18: 	version = 0.9.1
+18: 	sdkVersion = VST 3.8.1
+18: 	cid = 5FA9E812CC714507BA9BCE6173B8C30D
+18:
+18: * Checking snapshots...
+18:
+18: Info: No snapshots in Bundle.
+18:
+18: * Creating tests...
+18:
+18: * Running tests...
+18:
+18: -------------------------------------------------------------
+18: TestSuite : NeoVox Pro
+18: -------------------------------------------------------------
+18:
+18: -------------------------------------------------------------
+18: TestSuite : General Tests
+18: -------------------------------------------------------------
+18:
+18: [Scan Editor Classes]
+18: Info:  ===Scan Editor Classes ====================================
+18: Info:  Processor and edit controller united.
+18: [Succeeded]
+18:
+18: [Scan Buses]
+18: Info:  ===Scan Buses ====================================
+18: Info:  => Audio Buses: [2 In(s) => 1 Out(s)]
+18: Info:       In [0]: "Input" (Main-Default Active)
+18: Info:       In [1]: "Bleed reference" (Aux-Default Active)
+18: Info:       Out[0]: "Output" (Main-Default Active)
+18: Info:  => Event Buses: [0 In(s) => 0 Out(s)]
+18: [Succeeded]
+18:
+18: [Scan Parameters]
+18: Info:  ===Scan Parameters ====================================
+18: Info:  This component exports 89 parameter(s)
+18: Info:     Parameter 000 (id=0): [title="Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 001 (id=1): [title="Global mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 002 (id=2): [title="Quality"] [unit=""] [type = Discrete, default = 0.333333, unit = 0]
+18: Info:     Parameter 003 (id=3): [title="Chain order"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+18: Info:     Parameter 004 (id=4): [title="Level match"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 005 (id=5): [title="Output"] [unit="dB"] [type = Float, default = 0.666667, unit = 0]
+18: Info:     Parameter 006 (id=8): [title="X1 Crossover"] [unit="Hz"] [type = Float, default = 0.003640, unit = 0]
+18: Info:     Parameter 007 (id=9): [title="X2 Crossover"] [unit="Hz"] [type = Float, default = 0.012739, unit = 0]
+18: Info:     Parameter 008 (id=10): [title="X3 Crossover"] [unit="Hz"] [type = Float, default = 0.044586, unit = 0]
+18: Info:     Parameter 009 (id=11): [title="X4 Crossover"] [unit="Hz"] [type = Float, default = 0.135578, unit = 0]
+18: Info:     Parameter 010 (id=12): [title="X5 Crossover"] [unit="Hz"] [type = Float, default = 0.363057, unit = 0]
+18: Info:     Parameter 011 (id=16): [title="Band 1 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 012 (id=17): [title="Band 2 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 013 (id=18): [title="Band 3 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 014 (id=19): [title="Band 4 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 015 (id=20): [title="Band 5 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 016 (id=21): [title="Band 6 Reduction"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 017 (id=22): [title="Band 1 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 018 (id=23): [title="Band 2 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 019 (id=24): [title="Band 3 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 020 (id=25): [title="Band 4 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 021 (id=26): [title="Band 5 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 022 (id=27): [title="Band 6 Band active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 023 (id=28): [title="Band 1 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 024 (id=29): [title="Band 2 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 025 (id=30): [title="Band 3 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 026 (id=31): [title="Band 4 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 027 (id=32): [title="Band 5 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 028 (id=33): [title="Band 6 Band solo"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 029 (id=40): [title="DeClip Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 030 (id=41): [title="DeClip Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 031 (id=42): [title="DeClip Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 032 (id=43): [title="DeClip Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 033 (id=47): [title="DeClip Ceiling"] [unit="dB"] [type = Float, default = 0.972222, unit = 0]
+18: Info:     Parameter 034 (id=48): [title="DeClip Detection"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 035 (id=56): [title="DeClick Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 036 (id=57): [title="DeClick Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 037 (id=58): [title="DeClick Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 038 (id=59): [title="DeClick Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 039 (id=60): [title="DeClick Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 040 (id=70): [title="DeClick Maximum length"] [unit="ms"] [type = Float, default = 0.237288, unit = 0]
+18: Info:     Parameter 041 (id=72): [title="DeHum Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 042 (id=73): [title="DeHum Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 043 (id=74): [title="DeHum Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 044 (id=75): [title="DeHum Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 045 (id=80): [title="DeHum Mains"] [unit=""] [type = Discrete, default = 0.000000, unit = 0]
+18: Info:     Parameter 046 (id=81): [title="DeHum Fundamental"] [unit="Hz"] [type = Float, default = 0.103448, unit = 0]
+18: Info:     Parameter 047 (id=82): [title="DeHum Harmonics"] [unit=""] [type = Discrete, default = 0.444444, unit = 0]
+18: Info:     Parameter 048 (id=83): [title="DeHum Bandwidth"] [unit="Hz"] [type = Float, default = 0.187500, unit = 0]
+18: Info:     Parameter 049 (id=88): [title="DeWind Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 050 (id=89): [title="DeWind Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 051 (id=90): [title="DeWind Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 052 (id=91): [title="DeWind Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 053 (id=92): [title="DeWind Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 054 (id=93): [title="DeWind Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+18: Info:     Parameter 055 (id=104): [title="Denoise Active"] [unit=""] [type = Toggle, default = 1.000000, unit = 0]
+18: Info:     Parameter 056 (id=105): [title="Denoise Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 057 (id=106): [title="Denoise Amount"] [unit="%"] [type = Float, default = 0.620000, unit = 0]
+18: Info:     Parameter 058 (id=107): [title="Denoise Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 059 (id=108): [title="Denoise Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 060 (id=109): [title="Denoise Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+18: Info:     Parameter 061 (id=110): [title="Denoise Smoothing"] [unit="%"] [type = Float, default = 0.250000, unit = 0]
+18: Info:     Parameter 062 (id=111): [title="Denoise Noise floor"] [unit="dB"] [type = Float, default = 0.378788, unit = 0]
+18: Info:     Parameter 063 (id=120): [title="DeReverb Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 064 (id=121): [title="DeReverb Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 065 (id=122): [title="DeReverb Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 066 (id=123): [title="DeReverb Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 067 (id=124): [title="DeReverb Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 068 (id=125): [title="DeReverb Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+18: Info:     Parameter 069 (id=133): [title="DeReverb Decay"] [unit="ms"] [type = Float, default = 0.255952, unit = 0]
+18: Info:     Parameter 070 (id=136): [title="Voice Isolation Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 071 (id=137): [title="Voice Isolation Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 072 (id=138): [title="Voice Isolation Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 073 (id=139): [title="Voice Isolation Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 074 (id=140): [title="Voice Isolation Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 075 (id=141): [title="Voice Isolation Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+18: Info:     Parameter 076 (id=152): [title="DeBleed Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 077 (id=153): [title="DeBleed Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 078 (id=154): [title="DeBleed Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 079 (id=155): [title="DeBleed Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 080 (id=156): [title="DeBleed Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 081 (id=157): [title="DeBleed Preserve"] [unit="%"] [type = Float, default = 0.450000, unit = 0]
+18: Info:     Parameter 082 (id=168): [title="DeBreath Active"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 083 (id=169): [title="DeBreath Bypass"] [unit=""] [type = Toggle, default = 0.000000, unit = 0]
+18: Info:     Parameter 084 (id=170): [title="DeBreath Amount"] [unit="%"] [type = Float, default = 0.650000, unit = 0]
+18: Info:     Parameter 085 (id=171): [title="DeBreath Mix"] [unit="%"] [type = Float, default = 1.000000, unit = 0]
+18: Info:     Parameter 086 (id=172): [title="DeBreath Sensitivity"] [unit="%"] [type = Float, default = 0.500000, unit = 0]
+18: Info:     Parameter 087 (id=180): [title="DeBreath Attack"] [unit="ms"] [type = Float, default = 0.163636, unit = 0]
+18: Info:     Parameter 088 (id=181): [title="DeBreath Release"] [unit="ms"] [type = Float, default = 0.237113, unit = 0]
+18: [Succeeded]
+18:
+18: [MIDI Mapping]
+18: Info:  ===MIDI Mapping ====================================
+18: Info:  No MIDI Mapping interface supplied!
+18: [Succeeded]
+18:
+18: [MIDI Learn]
+18: Info:  ===MIDI Learn ====================================
+18: Info:  No MIDI Learn interface supplied!
+18: [Succeeded]
+18:
+18: [Scan Units]
+18: Info:  ===Scan Units ====================================
+18: Info:  No units found, while controller implements IUnitInfo !!!
+18: [Succeeded]
+18:
+18: [Scan Programs]
+18: Info:  ===Scan Programs ====================================
+18: Info:  This component does not export any programs.
+18: [Succeeded]
+18:
+18: [Terminate/Initialize]
+18: Info:  ===Terminate/Initialize ====================================
+18: [Succeeded]
+18:
+18: [Check Unit Structure]
+18: Info:  ===Check Unit Structure ====================================
+18: Info:  No units found, while controller implements IUnitInfo !!!
+18: Info:  All units have valid parent IDs.
+18: [Succeeded]
+18:
+18: [Valid State Transition 32bits]
+18: Info:  ===Valid State Transition 32bits ====================================
+18: [Succeeded]
+18:
+18: [Valid State Transition 64bits]
+18: Info:  ===Valid State Transition 64bits ====================================
+18: [Succeeded]
+18:
+18: [Bus Consistency]
+18: Info:  ===Bus Consistency ====================================
+18: [Succeeded]
+18:
+18: [Bus Activation]
+18: Info:  ===Bus Activation ====================================
+18: Info:     Bus Activation: Input Audio Bus (0) (kMain)
+18: Info:     Bus Activation: Input Audio Bus (1) (kAux)
+18: Info:     Bus Activation: Output Audio Bus (0) (kMain)
+18: [Succeeded]
+18:
+18: [Check Audio Bus Arrangement]
+18: Info:  ===Check Audio Bus Arrangement ====================================
+18: Info:     Check Input Audio Bus Arrangement (0)
+18: Info:     Check Input Audio Bus Arrangement (1)
+18: Info:     Check Output Audio Bus Arrangement (0)
+18: [Succeeded]
+18:
+18: [SideChain Arrangement]
+18: Info:  ===SideChain Arrangement ====================================
+18: [Succeeded]
+18:
+18: [Suspend/Resume]
+18: Info:  ===Suspend/Resume ====================================
+18: [Succeeded]
+18:
+18: [Note Expression]
+18: Info:  ===Note Expression ====================================
+18: Info:  No Note Expression interface supplied!
+18: [Succeeded]
+18:
+18: [Keyswitch]
+18: Info:  ===Keyswitch ====================================
+18: Info:  No Keyswitch interface supplied!
+18: [Succeeded]
+18:
+18: [ProcessContext Requirements]
+18: Info:  ===ProcessContext Requirements ====================================
+18: Info:  ProcessContextRequirements:
+18: Info:   - None
+18: [Succeeded]
+18:
+18: -------------------------------------------------------------
+18: TestSuite : Single Precision (32 bit) Tests
+18: -------------------------------------------------------------
+18:
+18: [Process Test]
+18: [Succeeded]
+18:
+18: [Process function running in another thread]
+18: Info:  ===Process function running in another thread ====================================
+18: [Succeeded]
+18:
+18: [Silence Flags]
+18: Info:  ===Silence Flags ====================================
+18: [Succeeded]
+18:
+18: [Silence Processing]
+18: Info:  ===Silence Processing ====================================
+18: Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+18: [Succeeded]
+18:
+18: [Parameters Flush (no Buffer)]
+18: Info:  ===Parameters Flush (no Buffer) ====================================
+18: [Succeeded]
+18:
+18: [Parameters Flush 2 (only numChannel==0)]
+18: Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+18: [Succeeded]
+18:
+18: [Parameters Flush 2 (no Buffer, no parameter change)]
+18: Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+18: [Succeeded]
+18:
+18: [Variable Block Size]
+18: Info:  ===Variable Block Size ====================================
+18: [Succeeded]
+18:
+18: [Process Format]
+18: Info:  ===Process Format ====================================
+18: Info:  ***Tested Sample Rates***
+18: Info:        22050 Hz - processed successfully!
+18: Info:        32000 Hz - processed successfully!
+18: Info:        44100 Hz - processed successfully!
+18: Info:        48000 Hz - processed successfully!
+18: Info:        88200 Hz - processed successfully!
+18: Info:        96000 Hz - processed successfully!
+18: Info:       192000 Hz - processed successfully!
+18: Info:       384000 Hz - processed successfully!
+18: Info:    1234.5678 Hz - processed successfully!
+18: Info:    12345.678 Hz - processed successfully!
+18: Info:    123456.78 Hz - processed successfully!
+18: Info:    1234567.8 Hz - processed successfully!
+18: [Succeeded]
+18:
+18: [Parameter Bypass persistence]
+18: Info:  ===Parameter Bypass persistence ====================================
+18: [Succeeded]
+18:
+18: [In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+18: Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+18: [Succeeded]
+18:
+18: [In: Mono: 1 Channels, Out: Mono: 1 Channels]
+18: Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+18: [Succeeded]
+18:
+18: [Accuracy: Block, 1 Parameters, Change every100 Samples]
+18: Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+18: [Succeeded]
+18:
+18: [Accuracy: Sample, 1 Parameters, Change every100 Samples]
+18: Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+18: [Succeeded]
+18:
+18: -------------------------------------------------------------
+18: TestSuite : Double Precision (64 bit) Tests
+18: -------------------------------------------------------------
+18:
+18: [Process Test]
+18: [Succeeded]
+18:
+18: [Process function running in another thread]
+18: Info:  ===Process function running in another thread ====================================
+18: [Succeeded]
+18:
+18: [Silence Flags]
+18: Info:  ===Silence Flags ====================================
+18: [Succeeded]
+18:
+18: [Silence Processing]
+18: Info:  ===Silence Processing ====================================
+18: Info:  The component reported a wrong silent flag for its output buffer! : output is silent but silenceFlags not set !
+18: [Succeeded]
+18:
+18: [Parameters Flush (no Buffer)]
+18: Info:  ===Parameters Flush (no Buffer) ====================================
+18: [Succeeded]
+18:
+18: [Parameters Flush 2 (only numChannel==0)]
+18: Info:  ===Parameters Flush 2 (only numChannel==0) ====================================
+18: [Succeeded]
+18:
+18: [Parameters Flush 2 (no Buffer, no parameter change)]
+18: Info:  ===Parameters Flush 2 (no Buffer, no parameter change) ====================================
+18: [Succeeded]
+18:
+18: [Variable Block Size]
+18: Info:  ===Variable Block Size ====================================
+18: [Succeeded]
+18:
+18: [Process Format]
+18: Info:  ===Process Format ====================================
+18: Info:  ***Tested Sample Rates***
+18: Info:        22050 Hz - processed successfully!
+18: Info:        32000 Hz - processed successfully!
+18: Info:        44100 Hz - processed successfully!
+18: Info:        48000 Hz - processed successfully!
+18: Info:        88200 Hz - processed successfully!
+18: Info:        96000 Hz - processed successfully!
+18: Info:       192000 Hz - processed successfully!
+18: Info:       384000 Hz - processed successfully!
+18: Info:    1234.5678 Hz - processed successfully!
+18: Info:    12345.678 Hz - processed successfully!
+18: Info:    123456.78 Hz - processed successfully!
+18: Info:    1234567.8 Hz - processed successfully!
+18: [Succeeded]
+18:
+18: [Parameter Bypass persistence]
+18: Info:  ===Parameter Bypass persistence ====================================
+18: [Succeeded]
+18:
+18: [In: Stereo: 2 Channels, Out: Stereo: 2 Channels]
+18: Info:  ===In: Stereo: 2 Channels, Out: Stereo: 2 Channels ====================================
+18: [Succeeded]
+18:
+18: [In: Mono: 1 Channels, Out: Mono: 1 Channels]
+18: Info:  ===In: Mono: 1 Channels, Out: Mono: 1 Channels ====================================
+18: [Succeeded]
+18:
+18: [Accuracy: Block, 1 Parameters, Change every100 Samples]
+18: Info:  ===Accuracy: Block, 1 Parameters, Change every100 Samples ====================================
+18: [Succeeded]
+18:
+18: [Accuracy: Sample, 1 Parameters, Change every100 Samples]
+18: Info:  ===Accuracy: Sample, 1 Parameters, Change every100 Samples ====================================
+18: [Succeeded]
+18:
+18: -------------------------------------------------------------
+18: Result: 47 tests passed, 0 tests failed
+18: -------------------------------------------------------------
+18/19 Test #18: vst3_validator ...................   Passed    8.71 sec
+test 19
+      Start 19: bench_smoke
+
+19: Test command: wine64 "./build-release/neovox_benchmark.exe" "--seconds" "1" "--profile" "Live" "--case" "vocal"
+19: Working Directory: ./build-release
+19: Test timeout computed to be: 1500
+19: quality,case,profile_model,cpu_capability,rate,block,channels,instances,metering,blocks,delay_samples,delay_ms,budget_us,mean_us,p50_us,p95_us,p99_us,max_us,overruns,rtf,realtime_multiple,engine_bytes_each,shared_dfn_bytes,process_resident_bytes
+19: Live,vocal,FastMask,AVX2_FMA,48000,256,2,1,0,188,384,8.00000,5333.333,136.647,109.900,214.600,356.000,448.000,0,0.02562138,39.02990952,3060732,8537632,20115456
+19/19 Test #19: bench_smoke ......................   Passed    0.17 sec
+
+100% tests passed, 0 tests failed out of 19
+
+Total Test time (real) =  36.76 sec

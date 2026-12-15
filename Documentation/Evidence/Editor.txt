@@ -1,0 +1,37 @@
+Attaching native editor
+Painting native editor
+Captured start.png, 1160 x 754. WM_PRINTCLIENT 8.71 ms.
+Captured simple.png, 1160 x 754. WM_PRINTCLIENT 11.30 ms.
+Captured simple-es.png, 1160 x 754. WM_PRINTCLIENT 10.79 ms.
+Captured advanced.png, 1160 x 754. WM_PRINTCLIENT 8.41 ms.
+Captured advanced-es.png, 1160 x 754. WM_PRINTCLIENT 7.97 ms.
+Captured input.png, 1160 x 754. WM_PRINTCLIENT 5.87 ms.
+Captured split.png, 1160 x 754. WM_PRINTCLIENT 6.37 ms.
+Captured split-es.png, 1160 x 754. WM_PRINTCLIENT 5.78 ms.
+Captured difference.png, 1160 x 754. WM_PRINTCLIENT 5.60 ms.
+Captured difference-es.png, 1160 x 754. WM_PRINTCLIENT 5.70 ms.
+Captured suggestions.png, 1160 x 754. WM_PRINTCLIENT 22.57 ms.
+Captured suggestions-es.png, 1160 x 754. WM_PRINTCLIENT 3.92 ms.
+Grouped edits, A/B, preset, bypass, chain, crossovers, band controls and advisor passed.
+Captured es-0.png, 1160 x 754. WM_PRINTCLIENT 6.15 ms.
+Captured es-1.png, 1160 x 754. WM_PRINTCLIENT 6.15 ms.
+Captured es-2.png, 1160 x 754. WM_PRINTCLIENT 6.51 ms.
+Captured es-3.png, 1160 x 754. WM_PRINTCLIENT 7.95 ms.
+Captured es-4.png, 1160 x 754. WM_PRINTCLIENT 5.74 ms.
+Captured small.png, 840 x 560. WM_PRINTCLIENT 5.33 ms.
+Captured hidpi.png, 1740 x 1131. WM_PRINTCLIENT 76.35 ms.
+Captured wide.png, 1380 x 740. WM_PRINTCLIENT 18.94 ms.
+Removing native editor
+Attaching native editor
+Painting native editor
+Quality, factory, restore, theme, language, FFT and history popup gestures passed.
+Removing native editor
+Five themes, English/Spanish, minimum size, 150% scaling, widescreen and reopening passed.
+Attaching native editor
+Painting native editor
+Preset name validation, cancel and save passed.
+Preset rename, duplicate and recall passed.
+Native export and import dialogs passed.
+Confirmed deletion of three temporary test presets passed.
+Removing native editor
+Editor integration passed.

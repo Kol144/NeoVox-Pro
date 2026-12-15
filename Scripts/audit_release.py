@@ -3,6 +3,8 @@ import argparse
 import csv
 from io import BytesIO
 import json
+import math
+from collections import Counter
 from pathlib import Path
 import stat
 import wave
@@ -22,6 +24,51 @@ def inspect(path):
         checksum = entries.pop(MANIFEST)
         require(manifest(entries) == checksum, "Contents do not match checksums: "+path.name)
         return entries
+
+
+def wav_pcm(data, frames, channels, name):
+    with wave.open(BytesIO(data), "rb") as sound:
+        require(sound.getframerate() == 48000 and sound.getsampwidth() == 3 and
+                0 < frames == sound.getnframes() and 1 <= channels == sound.getnchannels() <= 2,
+                "Invalid audio format or length: "+name)
+        pcm = sound.readframes(frames)
+        require(len(pcm) == frames*channels*3, "Incomplete audio: "+name)
+        return pcm
+
+
+def samples(pcm):
+    for i in range(0, len(pcm), 3):
+        yield int.from_bytes(pcm[i:i+3], "little", signed=True)
+
+
+def check_audio(audio, rows):
+    require(Counter(r["suite"] for r in rows) == {"factory":16, "modules":9, "noise":18, "orders":12},
+            "Unexpected suite sizes")
+    require(len({(r["suite"],r["case"]) for r in rows}) == len(rows), "Repeated audio case")
+    expected = set()
+    for r in rows:
+        for column in ("sisdr_in","sisdr_out","delta_sisdr","peak_out"):
+            require(math.isfinite(float(r[column])), "Non-finite measurement in "+r["case"])
+        require(abs(float(r["sisdr_out"])-float(r["sisdr_in"])-float(r["delta_sisdr"])) < 2e-6,
+                "Inconsistent SI-SDR in "+r["case"])
+        if r["suite"] not in ("factory","modules"):
+            continue
+        tracks = ["01-Clean","02-Degraded","03-Processed","04-Difference"]
+        if int(r["aux_channels"]):
+            tracks.append("05-Reference")
+        group = []
+        for i, track in enumerate(tracks):
+            name = f'WAV/{r["suite"]}/{r["case"]}/{track}.wav'
+            expected.add(name)
+            n = int(r["aux_channels" if i == 4 else "channels"])
+            group.append(wav_pcm(audio[name], int(r["samples"]), n, name))
+        require(group[1] != group[2], "No processing in "+r["case"])
+        # PCM rounding may change the residual by one 24-bit unit.
+        require(all(abs(x-y-d) <= 1 for x,y,d in zip(*(samples(p) for p in group[1:4]))),
+                "Misaligned difference in "+r["case"])
+    require({k for k in audio if k.endswith(".wav")} == expected and len(expected) == 105,
+            "Unexpected set of WAV files")
+    return len(expected)
 
 
 def audit(folder):
@@ -54,22 +101,19 @@ def audit(folder):
                  "TEST_RESULTS.md","TASKS.md","PERFORMANCE.md"):
         require(runtime[name] == src[name] and len(src[name]) > 300, "Unexpected document: "+name)
     presets = [k for k in runtime if k.endswith(".nvx")]
-    for item in presets:
-        check_preset(runtime[item])
+    layouts = {tuple(check_preset(runtime[item])) for item in presets}
+    require(len(layouts) == 1, 'Inconsistent factory parameters')
     rows = list(csv.DictReader(audio["metrics.csv"].decode().splitlines()))
     require(len(rows) == 55 and len(presets) == 16, "Coverage mismatch")
     require({Path(p).stem for p in presets} == {r["preset"] for r in rows if r["suite"]=="factory"},
             "Missing factory evaluation")
-    waves = [k for k in audio if k.endswith(".wav")]
-    require(len(waves) == 105, "Unexpected number of WAV files")
-    for name in waves:
-        with wave.open(BytesIO(audio[name])) as sound:
-            count = sound.getnframes()
-            require(sound.getframerate() == 48000 and sound.getsampwidth() == 3 and
-                    sound.getnchannels() in (1,2) and count > 0 and
-                    len(sound.readframes(count)) == count*sound.getnchannels()*3, "Incomplete audio: "+name)
+    for lang in ("ES","EN"):
+        name = "Documentation/Manual-"+lang+".pdf"
+        require(runtime[name] == src[name] and runtime[name].startswith(b"%PDF-")
+                and runtime[name].rstrip().endswith(b"%%EOF"), "Invalid PDF: "+name)
+    waves = check_audio(audio,rows)
     print(f"NeoVox Pro {inventory['version']}. Matched SHA-256 files, PE32+ x64 module, installer payloads, "
-          f"{len(presets)} presets, {len(waves)} WAV, {len(rows)} metric rows, notices and {len(src)-1} source files.")
+          f"{len(presets)} presets, {waves} WAV, {len(rows)} metric rows, notices and {len(src)-1} source files.")
 
 
 if __name__ == "__main__":

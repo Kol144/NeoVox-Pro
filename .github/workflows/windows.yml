@@ -79,6 +79,8 @@ jobs:
 
       - name: Create checksummed archives and test unpacked plugin
         run: |
+          python Tests/packaging_checks.py -v
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/package.py --build build --audio Results/Audio --out dist
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python Scripts/audit_release.py dist

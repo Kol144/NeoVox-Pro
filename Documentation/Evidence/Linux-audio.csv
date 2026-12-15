@@ -1,0 +1,56 @@
+suite,case,preset,source,defect,channels,samples,aux_channels,snr_in,snr_out,sisdr_in,sisdr_out,delta_sisdr,peak_out,stoi_in,stoi_out,clean_snr,common_wav_gain,parameters
+factory,clean,Clean Vocals,speech-A,fan,1,240000,0,6.5580428,11.5062434,6.5690473,11.1882160,4.6191687,0.7300081,0.8091639,0.8566487,32.0859679,,{}
+factory,studio,Studio Vocals,solo,"short room, hiss and clicks",1,240000,0,2.8014437,5.3783731,3.6660739,5.5784336,1.9123596,0.4766201,,,25.0609589,,{}
+factory,rock,Rock Vocals,solo,guitar spill and mains,1,240000,1,0.9964791,7.2778488,1.1455350,6.4926382,5.3471032,0.4177861,,,26.6728020,,{}
+factory,metal,Metal Vocals,solo,drum spill and clicks,1,240000,1,1.4644306,7.7432555,1.3646589,7.3956102,6.0309513,0.5715384,,,28.3586891,,{}
+factory,podcast,Podcast Clean,speech-B,"room, fan and clicks",1,240000,0,-1.0051887,3.5112438,-0.5641538,2.1598864,2.7240402,0.4492382,0.7183902,0.8268900,21.4020632,,{}
+factory,stream,Streaming Voice,speech-A,60 Hz and coloured noise,1,240000,0,2.1980019,8.3414134,2.0777616,7.6702416,5.5924800,0.7522510,0.7904781,0.8159933,24.7810941,,{}
+factory,gaming,Gaming Microphone,speech-B,"fan, gusts and clicks",1,240000,0,1.0034946,4.8873483,1.0542406,4.0831719,3.0289313,0.4411139,0.8017933,0.8573595,21.4662057,,{}
+factory,noisy,Noisy Room,speech-A,"room, variable noise",1,240000,0,-3.4319785,2.8976116,-3.3013189,-0.1120416,3.1892774,0.6396501,0.6356157,0.6960125,20.8263592,,{}
+factory,bedroom,Bedroom DeReverb,speech-B,synthetic RT60 0.74 s,1,240000,0,-3.1762031,-0.4562831,-2.8836653,-1.6520605,1.2316047,0.6375580,0.7069888,0.7659909,16.6590799,,{}
+factory,stage,Live Vocals,solo,bass spill and wind,1,240000,1,0.3669550,6.6276547,0.2986111,5.7377224,5.4391113,0.4349728,,,14.3200495,,{}
+factory,bleed,Instrument Bleed Removal,solo,"two references, stereo microphone",2,240000,2,5.2902122,11.2569234,5.2435271,10.9302308,5.6867036,0.4112876,,,15.7724509,,{}
+factory,wind,Wind Reduction,speech-A,turbulence,1,240000,0,-1.9382003,12.1133159,-1.9151709,11.8385508,13.7537216,0.7679857,0.9196109,0.9277304,25.9300388,,{}
+factory,hum,Electrical Hum Removal,speech-B,50 Hz with harmonics,1,240000,0,6.0205999,15.2926981,6.0302052,15.1674109,9.1372057,0.3838083,0.9855145,0.9901002,38.9315454,,{}
+factory,clip,Clipped Audio Repair,solo,digital hard clip at 0.61,1,240000,0,27.8099079,30.2532938,27.9987833,30.3862817,2.3874984,0.6607435,,,93.2308156,,{}
+factory,natural,Natural Voice,speech-A,low fan,1,240000,0,15.3910216,17.0579030,15.3950236,16.9760925,1.5810689,0.7528118,0.8997011,0.9094826,32.7833494,,{}
+factory,maximum,Maximum Restoration,speech-B,"room, gust, 60 Hz, noise, clips and clicks",1,240000,0,-2.0780751,3.0845098,-2.6838046,0.7100915,3.3938960,0.3447876,0.7012137,0.8097551,17.2688954,,{}
+modules,Denoise,,speech-A,variable noise,1,240000,0,0.0000000,10.1525940,0.0145203,9.9087473,9.8942270,0.7182330,0.7284828,0.8200501,28.8489582,,"{""Denoise.amount"": 90, ""Denoise.on"": 1}"
+modules,DeReverb,,speech-B,"VOiCES room 1, 8 kHz",1,264000,0,-5.5238887,-4.3458003,-6.0985863,-5.3801563,0.7184301,1.1537160,0.7111733,0.7415048,16.4783100,,"{""DeReverb.amount"": 85, ""DeReverb.on"": 1, ""DeReverb.release"": 380, ""Denoise.on"": 0}"
+modules,Isolation,,solo,jazz accompaniment,1,240000,0,-0.0000000,5.9046529,0.0280458,4.8983851,4.8703393,0.5447650,,,41.1306555,,"{""Denoise.on"": 0, ""Isolation.amount"": 87, ""Isolation.on"": 1}"
+modules,DeWind,,solo,turbulence,1,240000,0,-1.9382003,8.7465295,-2.0486657,8.1917243,10.2403900,0.4661359,,,16.0995827,,"{""DeWind.amount"": 92, ""DeWind.on"": 1, ""Denoise.on"": 0}"
+modules,DeHum,,speech-A,60 Hz with harmonics,1,240000,0,6.0205999,16.2460632,5.9119588,16.1487951,10.2368363,0.7806432,0.9278922,0.9725846,24.6588544,,"{""DeHum.amount"": 100, ""DeHum.on"": 1, ""Denoise.on"": 0}"
+modules,DeClick,,speech-B,digital impulses,1,240000,0,7.3598717,41.5487982,7.3558617,41.5486935,34.1928318,0.3665308,0.8616125,0.9997214,144.5765243,,"{""DeClick.amount"": 100, ""DeClick.on"": 1, ""Denoise.on"": 0}"
+modules,DeBreath,,solo,simulated breath during gap,1,288000,0,24.4909253,34.5005860,24.4909253,34.4990904,10.0081651,0.4337325,,,52.6156933,,"{""DeBreath.amount"": 80, ""DeBreath.on"": 1, ""Denoise.on"": 0}"
+modules,DeBleed,,speech-A,guitar spill,1,240000,1,2.6475397,13.0224987,2.5917659,12.8096330,10.2178670,0.7496629,0.7205537,0.9036292,23.8108810,,"{""DeBleed.amount"": 100, ""DeBleed.on"": 1, ""Denoise.on"": 0}"
+modules,DeClip,,speech-B,digital hard clip at 0.62,1,240000,0,24.3179643,29.3008639,24.7311051,29.5912899,4.8601849,0.7503778,0.9949761,0.9977406,88.9300818,,"{""DeClip.amount"": 100, ""DeClip.on"": 1, ""Denoise.on"": 0}"
+noise,speech-A-white,,speech-A,white surrogate at 0 dB,1,240000,0,0.0000000,12.4797453,-0.0223800,12.5492630,12.5716430,0.7020225,0.8095425,0.8883841,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-A-pink,,speech-A,pink surrogate at 0 dB,1,240000,0,0.0000000,9.5395571,-0.0170028,9.2415809,9.2585837,0.6598098,0.7202496,0.8338045,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-A-variable,,speech-A,variable surrogate at 0 dB,1,240000,0,0.0000000,10.1404040,0.0145203,10.0502513,10.0357310,0.7104581,0.7284828,0.8246357,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-A-fan,,speech-A,fan surrogate at 0 dB,1,240000,0,0.0000000,8.3590083,0.0233618,7.9930875,7.9697257,0.6418956,0.6948289,0.8037460,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-A-ac,,speech-A,ac surrogate at 0 dB,1,240000,0,-0.0000000,8.3770032,0.0460438,7.8968472,7.8508035,0.7470410,0.7555691,0.8393506,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-A-traffic,,speech-A,traffic surrogate at 0 dB,1,240000,0,0.0000000,7.9916743,0.0699557,7.4441338,7.3741782,0.6195545,0.7386472,0.8265519,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-white,,speech-B,white surrogate at 0 dB,1,240000,0,0.0000000,14.5003220,0.0169495,14.4063063,14.3893568,0.3643769,0.8914688,0.9499015,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-pink,,speech-B,pink surrogate at 0 dB,1,240000,0,0.0000000,10.5171892,0.1025667,10.1281340,10.0255673,0.3690203,0.8160210,0.9154302,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-variable,,speech-B,variable surrogate at 0 dB,1,240000,0,0.0000000,11.3580440,0.0331498,11.1383331,11.1051833,0.3530540,0.8292040,0.9169972,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-fan,,speech-B,fan surrogate at 0 dB,1,240000,0,0.0000000,9.4580497,0.0843937,8.9777211,8.8933274,0.4081200,0.7870681,0.8879521,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-ac,,speech-B,ac surrogate at 0 dB,1,240000,0,-0.0000000,9.5688135,0.1720966,9.0637601,8.8916635,0.3969393,0.8437415,0.9270515,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,speech-B-traffic,,speech-B,traffic surrogate at 0 dB,1,240000,0,0.0000000,10.4271468,0.1312164,10.0403646,9.9091481,0.3699503,0.8109240,0.8803168,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-white,,solo,white surrogate at 0 dB,1,240000,0,0.0000000,14.9768263,0.0128926,14.9376223,14.9247297,0.3973905,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-pink,,solo,pink surrogate at 0 dB,1,240000,0,-0.0000000,9.4346970,0.0298989,8.9553462,8.9254473,0.3790806,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-variable,,solo,variable surrogate at 0 dB,1,240000,0,0.0000000,10.4068631,0.0465459,10.2146320,10.1680861,0.4030492,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-fan,,solo,fan surrogate at 0 dB,1,240000,0,0.0000000,8.7932982,0.0352200,8.2407529,8.2055328,0.3749222,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-ac,,solo,ac surrogate at 0 dB,1,240000,0,-0.0000000,7.7291843,-0.0170441,7.1045653,7.1216094,0.3958032,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+noise,solo-traffic,,solo,traffic surrogate at 0 dB,1,240000,0,0.0000000,6.6383456,-0.0430979,5.8425568,5.8856547,0.3132357,,,,,"{""Denoise.amount"": 94, ""Denoise.on"": 1, ""Denoise.preserve"": 25}"
+orders,speech-A-recommended,Maximum Restoration,speech-A,multiple defects,1,240000,0,-2.2283381,3.0411326,-2.9544342,0.2314719,3.1859061,0.2928465,0.6479743,0.7325604,,,"{""order"": 0}"
+orders,speech-A-reverse,Maximum Restoration,speech-A,multiple defects,1,240000,0,-2.2283381,2.8357622,-2.9544342,-0.0541503,2.9002840,0.3958741,0.6479743,0.7221071,,,"{""order"": 362879}"
+orders,speech-A-neural-first,Maximum Restoration,speech-A,multiple defects,1,240000,0,-2.2283381,2.8829839,-2.9544342,0.0015945,2.9560287,0.3852310,0.6479743,0.7249866,,,"{""order"": 161280}"
+orders,speech-A-room-first,Maximum Restoration,speech-A,multiple defects,1,240000,0,-2.2283381,2.9698215,-2.9544342,0.1371506,3.0915848,0.2924311,0.6479743,0.7305641,,,"{""order"": 24}"
+orders,speech-B-recommended,Maximum Restoration,speech-B,multiple defects,1,240000,0,-2.0780751,3.0845098,-2.6838046,0.7100915,3.3938960,0.3447876,0.7012137,0.8097551,,,"{""order"": 0}"
+orders,speech-B-reverse,Maximum Restoration,speech-B,multiple defects,1,240000,0,-2.0780751,2.7630453,-2.6838046,0.3253205,3.0091250,0.3478127,0.7012137,0.7924078,,,"{""order"": 362879}"
+orders,speech-B-neural-first,Maximum Restoration,speech-B,multiple defects,1,240000,0,-2.0780751,2.8918432,-2.6838046,0.4566698,3.1404743,0.3259154,0.7012137,0.7981220,,,"{""order"": 161280}"
+orders,speech-B-room-first,Maximum Restoration,speech-B,multiple defects,1,240000,0,-2.0780751,3.0452684,-2.6838046,0.6774556,3.3612601,0.3452171,0.7012137,0.8085600,,,"{""order"": 24}"
+orders,solo-recommended,Maximum Restoration,solo,multiple defects,1,240000,0,-2.1079685,2.6654864,-1.5793002,0.3460328,1.9253330,0.3317651,,,,,"{""order"": 0}"
+orders,solo-reverse,Maximum Restoration,solo,multiple defects,1,240000,0,-2.1079685,2.4464796,-1.5793002,0.1185327,1.6978329,0.3551555,,,,,"{""order"": 362879}"
+orders,solo-neural-first,Maximum Restoration,solo,multiple defects,1,240000,0,-2.1079685,2.5247723,-1.5793002,0.2000166,1.7793168,0.3591304,,,,,"{""order"": 161280}"
+orders,solo-room-first,Maximum Restoration,solo,multiple defects,1,240000,0,-2.1079685,2.6378278,-1.5793002,0.3533372,1.9326374,0.3307856,,,,,"{""order"": 24}"

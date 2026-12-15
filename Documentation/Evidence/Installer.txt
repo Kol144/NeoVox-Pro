@@ -1,0 +1,1 @@
+Installer self-test exit code = 0

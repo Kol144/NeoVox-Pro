@@ -1,0 +1,8 @@
+89 unique host parameters and both bus layouts checked.
+Project recall into a second instance, partial reads, CRC rejection and isolation passed.
+192 mono/stereo, realtime/offline bypass renders matched sample by sample (32-bit host).
+192 mono/stereo, realtime/offline bypass renders matched sample by sample (64-bit host).
+32 offline renders of the nine stages with auxiliary reference, in-place, 32-bit. Largest engine delta 0.
+32 offline renders of the nine stages with auxiliary reference, in-place, 64-bit. Largest engine delta 0.
+Host reconfiguration, exact event offsets, simultaneous changes and silent flags passed.
+VST3 integration passed.
